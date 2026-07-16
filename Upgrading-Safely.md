@@ -12,17 +12,17 @@ Back up your key folder if you haven't lately. An upgrade shouldn't lose it, but
 
 2. **Pull the new image and verify it.** Don't skip verification just because it's an upgrade. See [Verifying the Image](Verifying-the-Image).
 
-   ```bash
-   docker pull sambent.dev/sam/hiddenforge:2.0.2
-   ```
+ ```bash
+ docker pull sambent.dev/sam/hiddenforge:2.0.2
+ ```
 
 3. **Update the tag** in your `docker-compose.yml` if you pin a specific version (recommended over `latest`, so upgrades are a deliberate choice).
 
 4. **Recreate the container:**
 
-   ```bash
-   docker compose up -d
-   ```
+ ```bash
+ docker compose up -d
+ ```
 
 Your key folder is a mounted volume, so the new container starts with the same keys and serves the same address. You should see the same `.onion` when you check:
 
