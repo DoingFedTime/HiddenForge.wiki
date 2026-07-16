@@ -1,6 +1,6 @@
 # Backing Up Your Onion Address
 
-Your `.onion` address is a private key on disk. Keep the key and you keep the address forever. Lose it and the address is gone permanently, with no recovery, no reset, no support ticket that can bring it back. This page is short because the rule is simple, but it's the most important operational thing here.
+Your `.onion` address is a private key on disk. Keep the key and you keep the address forever. Lose it and the address is gone permanently, with no recovery, no reset, and no support ticket that can bring it back. This page is short because the rule is simple, but it's the most important operational thing here.
 
 ## What the address actually is
 
@@ -9,7 +9,7 @@ When you started HiddenForge, it created a folder for your service inside the di
 ```
 tor-keys/mysite/
 ├── hostname                 # your .onion address, in plain text
-├── hs_ed25519_secret_key    # the private key - THIS is the address
+├── hs_ed25519_secret_key    # the private key: THIS is the address
 └── hs_ed25519_public_key
 ```
 
@@ -46,7 +46,7 @@ HiddenForge never overwrites an existing key, so it will pick up the restored ke
 By default the address is random. If you want a specific prefix (a "vanity" address), or you don't want the key ever generated on the serving machine, you can create the key elsewhere and mount it:
 
 - Generate a v3 vanity key offline with a tool like **mkp224o**, or generate an ordinary key on an air-gapped machine.
-- Place the resulting `hs_ed25519_secret_key` (and its public key and hostname) into `tor-keys/<service>/` before the first start.
+- Place the resulting `hs_ed25519_secret_key` (with its public key and hostname) into `tor-keys/<service>/` before the first start.
 
 This keeps the private key from ever being created on the internet-connected host, which matters if your threat model includes the serving machine being seized or compromised.
 
