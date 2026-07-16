@@ -11,7 +11,7 @@ Every environment variable ending in `_TOR_SERVICE_HOSTS` becomes its own hidden
 ```yaml
 services:
   tor:
-    image: sambent.dev/sam/hiddenforge:latest
+    image: doingfedtime/hiddenforge:latest
     restart: unless-stopped
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]

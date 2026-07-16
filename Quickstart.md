@@ -23,7 +23,7 @@ networks:
 
 services:
   tor:
-    image: sambent.dev/sam/hiddenforge:latest
+    image: doingfedtime/hiddenforge:latest
     restart: unless-stopped
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
