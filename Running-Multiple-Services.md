@@ -1,6 +1,6 @@
 # Running Multiple Services
 
-One HiddenForge container can host several independent `.onion` addresses at once - a public site, a private admin panel, a file drop - each with its own address and its own key. This page shows how.
+One HiddenForge container can host several independent `.onion` addresses at once: a public site, a private admin panel, a file drop, each with its own address and its own key. This page shows how.
 
 ## The idea
 
@@ -51,6 +51,11 @@ services:
     image: your-admin-app:latest
     read_only: true
     networks: [tor-internal]
+
+networks:
+  tor-internal:
+    internal: true
+  tor-external: {}
 ```
 
 This gives you two separate `.onion` addresses. Read the folder names to get each one:
@@ -60,7 +65,7 @@ docker compose exec tor cat /var/lib/tor/hidden_service/blog/hostname
 docker compose exec tor cat /var/lib/tor/hidden_service/admin/hostname
 ```
 
-The folder name comes from the variable prefix, lowercased with underscores turned into hyphens (`BLOG` becomes `blog`, `MY_ADMIN` would become `my-admin`).
+The folder name comes from the variable prefix, lowercased with underscores turned into hyphens. `BLOG` becomes `blog`, and `MY_ADMIN` would become `my-admin`.
 
 ## Multiple ports on one service
 
@@ -70,15 +75,15 @@ You can also expose more than one port for a single service by separating mappin
 WEB_TOR_SERVICE_HOSTS: "80:web:80,443:web:443"
 ```
 
-Both ports belong to the **same** `.onion` address.
+Both ports belong to the same `.onion` address.
 
 ## Reading the mapping format
 
-Each mapping is `onion_port:backend_name:backend_port`. There's a two-part shorthand, `onion_port:backend_port`, but it points at `127.0.0.1` inside the tor container itself - useful only if your app runs in the same container, which is not the normal setup here. For the standard "separate backend container" layout, always use the three-part form with the backend's service name.
+Each mapping is `onion_port:backend_name:backend_port`. There is a two-part shorthand, `onion_port:backend_port`, but it points at `127.0.0.1` inside the tor container itself, which is only useful if your app runs in the same container. That is not the normal setup here. For the standard "separate backend container" layout, always use the three-part form with the backend's service name.
 
 ## If one mapping is wrong
 
-HiddenForge is forgiving about mistakes: a single bad mapping (an invalid port, an unreachable backend name) is skipped with a warning in the logs, and the rest of your services still come up. An invalid **service name** skips just that one variable. The container keeps running either way - so if a service is missing, check the logs for a `Skipping` line rather than assuming the whole container failed.
+HiddenForge is forgiving about mistakes. A single bad mapping (an invalid port, an unreachable backend name) is skipped with a warning in the logs, and the rest of your services still come up. An invalid service name skips just that one variable. The container keeps running either way, so if a service is missing, check the logs for a `Skipping` line rather than assuming the whole container failed.
 
 ## Keep the security settings on every backend
 
