@@ -9,12 +9,12 @@ There are two independent things you can verify: that the image was **signed by 
 The image lives on the maintainer's own registry and is mirrored on Docker Hub:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:2.0.2
+docker pull sambent.dev/sam/hiddenforge:2.0.3
 # or the mirror:
-docker pull doingfedtime/hiddenforge:2.0.2
+docker pull doingfedtime/hiddenforge:2.0.3
 ```
 
-Both resolve to the same content, identified by a digest that starts with `sha256:0608533f`. The digest, not the tag, is what the signatures are over.
+Both resolve to the same content, identified by a digest that starts with `sha256:2808baad`. The digest, not the tag, is what the signatures are over.
 
 ## 1. Check the signatures
 
@@ -28,7 +28,7 @@ Grab the public key from the repo and verify:
 cosign verify \
   --key cosign.pub \
   --insecure-ignore-tlog=true \
-  sambent.dev/sam/hiddenforge:2.0.2
+  sambent.dev/sam/hiddenforge:2.0.3
 ```
 
 The `--insecure-ignore-tlog=true` flag is intentional: these signatures are deliberately kept out of any public transparency log. A successful check confirms the image digest was signed by the maintainer's key.

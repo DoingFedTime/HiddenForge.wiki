@@ -13,7 +13,7 @@ Back up your key folder if you haven't lately. An upgrade shouldn't lose it, but
 2. **Pull the new image and verify it.** Don't skip verification just because it's an upgrade. See [Verifying the Image](Verifying-the-Image).
 
  ```bash
- docker pull sambent.dev/sam/hiddenforge:2.0.2
+ docker pull sambent.dev/sam/hiddenforge:2.0.3
  ```
 
 3. **Update the tag** in your `docker-compose.yml` if you pin a specific version (recommended over `latest`, so upgrades are a deliberate choice).
