@@ -7,12 +7,12 @@ HiddenForge protects the network path to your server. It cannot protect you from
 The whole design rests on your backend being unreachable except through Tor. The moment you give it a published port or put it on an internet-facing network, someone can connect to it directly, and your server's real IP is discoverable.
 
 - Never add a `ports:` mapping to your backend.
-- Keep the backend on `tor-internal` only - never on `tor-external`.
+- Keep the backend on `tor-internal` only, never on `tor-external`.
 - Don't "temporarily" expose it to test. Test through the `.onion`.
 
-## Losing (or leaking) the key
+## Losing or leaking the key
 
-Your `.onion` is a private key. Two ways to lose:
+Your `.onion` is a private key. There are two ways to lose:
 
 - **Lose the key file** and the address is gone forever. Back it up, encrypted and offline. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
 - **Leak the key file** and someone else can impersonate your service. Don't paste it, email it, or sync it to a third-party cloud in the clear. If it might have been exposed, generate a new address.
@@ -22,8 +22,8 @@ Your `.onion` is a private key. Two ways to lose:
 The network layer can be perfect and your own files can still name you:
 
 - **Photos carry EXIF data**: GPS coordinates, camera serial numbers, timestamps. Strip it before publishing.
-- **Documents embed authors and revision history**: Office files and PDFs often contain a real name, username, or the path they were saved from. Export clean copies.
-- **Web apps leak**: error pages that print internal IPs or hostnames, `Server:` headers, default admin pages, analytics that call home. Turn off anything that talks to the outside world.
+- **Documents embed authors and revision history.** Office files and PDFs often contain a real name, a username, or the path they were saved from. Export clean copies.
+- **Web apps leak.** Error pages that print internal IPs or hostnames, `Server:` headers, default admin pages, analytics that call home. Turn off anything that talks to the outside world.
 
 ## Mixing your hidden identity with your real one
 
@@ -44,7 +44,7 @@ HiddenForge hardens the container, not the machine under it.
 
 - **Clock drift.** If the host clock is off by more than about half an hour, Tor can't validate the network and won't start. Keep time synced.
 - **Leaving logs on.** HiddenForge turns off the container's host log by default. If you turn logging back on for debugging, remember it writes request data to the host disk. Turn it off again.
-- **Running as full root unnecessarily.** Prefer rootless Podman where you can; a container escape then lands in an unprivileged user namespace, not on the host as root.
+- **Running as full root unnecessarily.** Prefer rootless Podman where you can. A container escape then lands in an unprivileged user namespace, not on the host as root.
 
 ## The mindset
 
