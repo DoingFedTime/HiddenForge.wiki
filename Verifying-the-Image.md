@@ -14,7 +14,7 @@ docker pull sambent.dev/sam/hiddenforge:2.0.2
 docker pull doingfedtime/hiddenforge:2.0.2
 ```
 
-Both resolve to the same content, identified by a digest that starts with `sha256:0608533f…`. The digest, not the tag, is what the signatures are over.
+Both resolve to the same content, identified by a digest that starts with `sha256:0608533f`. The digest, not the tag, is what the signatures are over.
 
 ## 1. Check the signatures
 
@@ -31,11 +31,11 @@ cosign verify \
   sambent.dev/sam/hiddenforge:2.0.2
 ```
 
-`--insecure-ignore-tlog=true` is intentional: these signatures are deliberately kept out of any public transparency log. A successful check confirms the image digest was signed by the maintainer's key.
+The `--insecure-ignore-tlog=true` flag is intentional: these signatures are deliberately kept out of any public transparency log. A successful check confirms the image digest was signed by the maintainer's key.
 
 ### Post-quantum signature (ML-DSA-65)
 
-A second signature uses ML-DSA-65, a signature scheme standardized for the era of quantum computers (FIPS 204). Using the files in `signatures/`:
+A second signature uses ML-DSA-65, a scheme standardized for the era of quantum computers (FIPS 204). Using the files in `signatures/`:
 
 ```bash
 pqsign verify \
@@ -57,19 +57,18 @@ ssh-keygen -Y verify \
   < hiddenforge.digest
 ```
 
-All three sign the same image digest. Any one of them confirms authenticity; together they cover different kinds of risk (a leaked software key, a future quantum attack, and impersonation without the hardware token).
+All three sign the same image digest. Any one of them confirms authenticity; together they cover different kinds of risk: a leaked software key, a future quantum attack, and impersonation without the hardware token.
 
 ## 2. Reproduce the build yourself
 
 Signatures tell you *who* signed the image. A reproducible build tells you *what's in it*: that it was built from the public source and nothing was slipped in along the way.
 
-HiddenForge builds reproducibly. Build the same source commit twice, on any machine, and you get a **byte-for-byte identical image**: same digest. That's only possible because the build strips out the few things that normally vary between builds (timestamps, package-manager bookkeeping), so the result depends only on the source.
+HiddenForge builds reproducibly. Build the same source commit twice, on any machine, and you get a **byte-for-byte identical image** with the same digest. That's only possible because the build strips out the few things that normally vary between builds (timestamps and package-manager bookkeeping), so the result depends only on the source.
 
 To check it yourself, build the source twice and compare the resulting image digests:
 
 ```bash
 # from a checkout of the source, on a buildx builder:
-SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
 docker buildx build \
   --no-cache --platform linux/amd64 \
   --build-arg SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
