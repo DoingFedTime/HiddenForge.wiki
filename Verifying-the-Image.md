@@ -65,20 +65,19 @@ Signatures tell you *who* signed the image. A reproducible build tells you *what
 
 HiddenForge builds reproducibly. Build the same source commit twice, on any machine, and you get a **byte-for-byte identical image** with the same digest. That's only possible because the build strips out the few things that normally vary between builds (timestamps and package-manager bookkeeping), so the result depends only on the source.
 
-To check it yourself, build the source twice and compare the resulting image digests:
+To check it yourself, check out the release tag and rebuild:
 
 ```bash
-# from a checkout of the source, on a buildx builder:
+git checkout v2.0.3
 docker buildx build \
-  --no-cache --platform linux/amd64 \
+  --platform linux/amd64 \
   --build-arg SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
-  --output type=oci,dest=build1.tar,rewrite-timestamp=true .
-# build again into build2.tar the same way, then compare the two digests
+  --output type=oci,dest=build.tar,rewrite-timestamp=true .
 ```
 
-Two builds that produce the same digest prove the process is deterministic. When a release documents its build command and expected digest, you can rebuild it and confirm the published image matches the public source, with no trust in the maintainer required.
+The amd64 image built this way is byte-for-byte identical to the published one: its layers and config match the published `linux/amd64` manifest exactly. That confirms the release was built from this public source and nothing else, with no trust in the maintainer required.
 
-> Note: reproducibility landed in the build after the first 2.0.2 image was published, so a from-source rebuild matches the published digest from the reproducible release onward. The signatures above cover the currently published image today.
+> Reproducibility applies from **2.0.3** onward. The earlier 2.0.2 image was built before this landed, so rebuild-and-match works for 2.0.3 and later; the signatures cover every published release.
 
 ## If a check fails
 
