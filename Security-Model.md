@@ -23,7 +23,7 @@ The container starts as root only long enough to write the config and fix permis
 - **No host logs.** Docker is told to write no log file for the container, matching Tor's own "avoid disk writes" setting.
 
 ### Tor is configured for a service, not a client
-- It will **never become a relay or exit node** (`ClientOnly`, and an exit policy that rejects everything). It won't carry other people's traffic.
+- It will **never become a relay or exit node** (`ClientOnly`, plus an exit policy that rejects everything). It won't carry other people's traffic.
 - The **SOCKS proxy is off**. This is a publisher, not a way to route your own browsing.
 - Logs are scrubbed of IPs and addresses, debugger attachment is blocked, and heartbeat log spam is off.
 
@@ -31,10 +31,11 @@ The container starts as root only long enough to write the config and fix permis
 Onion services are a target for denial-of-service floods. HiddenForge enables two independent defenses per service:
 - **Proof-of-work**, which makes attackers burn CPU to reach the rendezvous stage under load.
 - **Intro-point rate limiting**, which throttles the flood of introduction requests at a different choke point.
+
 It also caps streams per circuit and drops circuits that overrun.
 
 ### Vanguards guards the guards
-Every Tor circuit starts at a small set of **guard relays**. An attacker who can figure out which guards your long-lived service uses has taken a step toward locating the server. The **Vanguards addon** defends against this. In HiddenForge it runs two of its modules fully - **bandguards** (watches for bandwidth side-channel attacks) and **rendguard** (watches for rendezvous-point abuse) - alongside Tor's own built-in "vanguards-lite" guard rotation.
+Every Tor circuit starts at a small set of **guard relays**. An attacker who can figure out which guards your long-lived service uses has taken a step toward locating the server. The **Vanguards addon** defends against this. In HiddenForge it runs two of its modules fully, **bandguards** (which watches for bandwidth side-channel attacks) and **rendguard** (which watches for rendezvous-point abuse), alongside Tor's own built-in "vanguards-lite" guard rotation.
 
 ## The limits (read these)
 
