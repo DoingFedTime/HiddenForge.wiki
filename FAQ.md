@@ -25,7 +25,7 @@ Yes. Each `*_TOR_SERVICE_HOSTS` variable is its own independent `.onion`. See [R
 No. It publishes a service; it is not a client proxy. The SOCKS proxy is deliberately off.
 
 **Is my server's IP hidden from visitors?**
-Yes - that's the core purpose. Visitors reach you through Tor's rendezvous mechanism and never learn your server's address. But this only holds if you don't undo it; see [OPSEC: Mistakes That Deanonymize You](OPSEC-Mistakes).
+Yes, that's the core purpose. Visitors reach you through Tor's rendezvous mechanism and never learn your server's address. But this only holds if you don't undo it; see [OPSEC: Mistakes That Deanonymize You](OPSEC-Mistakes).
 
 **Does it make my service a Tor relay?**
 No. It's configured to never relay or exit other people's traffic.
