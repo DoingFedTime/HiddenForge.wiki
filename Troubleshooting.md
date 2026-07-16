@@ -13,8 +13,8 @@ docker compose logs tor
 Check whether it's still working or actually stuck:
 
 ```bash
-docker compose ps          # is the container "healthy" yet?
-docker compose logs tor    # look for "Bootstrapped 100%"
+docker compose ps            # is the container "healthy" yet?
+docker compose logs tor      # look for "Bootstrapped 100%"
 ```
 
 The container only reports "healthy" once Tor is fully bootstrapped and has a circuit, so wait for that rather than the first sign of life. If it's still not healthy after several minutes, read on.
@@ -35,19 +35,19 @@ If you run several services and one didn't appear, it was almost certainly skipp
 docker compose logs tor | grep -i skip
 ```
 
-- `Skipping invalid service name` - the variable prefix produced a name Tor won't accept (it must be lowercase letters, digits, and hyphens, start with a letter or digit, and be at most 63 characters).
-- `Skipping invalid mapping` or `Skipping malformed mapping` - a port was out of range or a mapping wasn't in `port:name:port` form.
-- A "cannot resolve" message - the backend name doesn't exist on the network (is that backend running and on `tor-internal`?).
+- `Skipping invalid service name` means the variable prefix produced a name Tor won't accept (it must be lowercase letters, digits, and hyphens, start with a letter or digit, and be at most 63 characters).
+- `Skipping invalid mapping` or `Skipping malformed mapping` means a port was out of range or a mapping wasn't in `port:name:port` form.
+- A "cannot resolve" message means the backend name doesn't exist on the network. Is that backend running and on `tor-internal`?
 
 Fix the offending variable and recreate the container.
 
 ## The container won't stay running
 
-A bad service name or a bad port does **not** stop the container - those are skipped with a warning. If the container actually exits, the cause is lower-level: usually a filesystem or permission problem writing the config or fixing key-folder ownership. Read the last lines of the log for the real error. A common culprit is a key folder with ownership the container can't adjust; make sure the mounted `tor-keys` folder is writable by the container.
+A bad service name or a bad port does **not** stop the container; those are skipped with a warning. If the container actually exits, the cause is lower-level, usually a filesystem or permission problem writing the config or fixing key-folder ownership. Read the last lines of the log for the real error. A common culprit is a key folder with ownership the container can't adjust, so make sure the mounted `tor-keys` folder is writable by the container.
 
 ## The logs say Vanguards didn't start
 
-You'll see a line like "control socket not found … Continuing without Vanguards." Your service still works - it falls back to Tor's built-in vanguards-lite protection. It's worth investigating (usually Tor was slow to come up), but it's not an outage.
+You'll see a line like "control socket not found ... Continuing without Vanguards." Your service still works; it falls back to Tor's built-in vanguards-lite protection. It's worth investigating (usually Tor was slow to come up), but it's not an outage.
 
 ## Tor can't reach the network at all
 
@@ -59,7 +59,7 @@ Other network causes:
 
 ## Nothing works and the clock looks wrong
 
-Tor needs the host clock to be roughly correct (within about 30 minutes of real time). If the host clock has drifted, Tor can't validate the network consensus and won't bootstrap. Fix the host's time sync and restart.
+Tor needs the host clock to be roughly correct, within about 30 minutes of real time. If the host clock has drifted, Tor can't validate the network consensus and won't bootstrap. Fix the host's time sync and restart.
 
 ## Still stuck
 
