@@ -23,7 +23,7 @@ networks:
 
 services:
   tor:
-    image: doingfedtime/hiddenforge:latest
+    image: sambent.dev/sam/hiddenforge:latest
     restart: unless-stopped
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
@@ -58,7 +58,7 @@ services:
     networks: [tor-internal]        # reachable by tor, not from the internet
 ```
 
-> The image is on the maintainer's own registry (`sambent.dev/sam/hiddenforge`) and mirrored on Docker Hub (`doingfedtime/hiddenforge`). Either works; use whichever you prefer.
+> The image is published only from the maintainer's own registry (`sambent.dev/sam/hiddenforge`). There is no Docker Hub mirror as of 2.0.4 - one registry means one digest to verify.
 
 ## 2. Understand the one line you edit
 
