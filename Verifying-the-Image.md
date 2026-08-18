@@ -6,13 +6,14 @@ There are two independent things you can verify: that the image was **signed by 
 
 ## Where to get it
 
-The image is published only from the maintainer's own registry:
+The image is published to two registries:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:2.0.4
+docker pull sambent.dev/sam/hiddenforge:2.0.4   # the maintainer's own registry
+docker pull doingfedtime/hiddenforge:2.0.4      # Docker Hub
 ```
 
-There is no Docker Hub mirror as of 2.0.4. One registry means one digest to verify, with no second party able to serve different bytes under the same tag.
+Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch - stop and ask.
 
 The digest, not the tag, is what the signatures are over. Check which digest you actually received:
 

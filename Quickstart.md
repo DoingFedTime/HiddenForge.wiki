@@ -58,7 +58,7 @@ services:
     networks: [tor-internal]        # reachable by tor, not from the internet
 ```
 
-> The image is published only from the maintainer's own registry (`sambent.dev/sam/hiddenforge`). There is no Docker Hub mirror as of 2.0.4 - one registry means one digest to verify.
+> The image is published to both `sambent.dev/sam/hiddenforge` and Docker Hub (`doingfedtime/hiddenforge`). Both serve the identical digest; use whichever you prefer.
 
 ## 2. Understand the one line you edit
 
