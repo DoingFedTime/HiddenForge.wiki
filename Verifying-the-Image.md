@@ -6,47 +6,42 @@ There are two independent things you can verify: that the image was **signed by 
 
 ## Where to get it
 
-The image lives on the maintainer's own registry and is mirrored on Docker Hub:
+The image is published only from the maintainer's own registry:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:2.0.3
-# or the mirror:
-docker pull doingfedtime/hiddenforge:2.0.3
+docker pull sambent.dev/sam/hiddenforge:2.0.4
 ```
 
-Both resolve to the same content, identified by a digest that starts with `sha256:2808baad`. The digest, not the tag, is what the signatures are over.
+There is no Docker Hub mirror as of 2.0.4. One registry means one digest to verify, with no second party able to serve different bytes under the same tag.
+
+The digest, not the tag, is what the signatures are over. Check which digest you actually received:
+
+```bash
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.0.4 | sha256sum
+# or
+docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.0.4 | head -3
+```
+
+It must equal the contents of `signatures/hiddenforge.digest` in the [code repository](https://sambent.dev/sam/HiddenForge).
 
 ## 1. Check the signatures
 
-The release is signed three separate ways, on purpose, with no dependency on any outside transparency log or third-party service. The verification material lives in the `signatures/` folder of the [code repository](https://sambent.dev/sam/HiddenForge).
-
-### Maintainer key (cosign)
-
-Grab the public key from the repo and verify:
-
-```bash
-cosign verify \
-  --key cosign.pub \
-  --insecure-ignore-tlog=true \
-  sambent.dev/sam/hiddenforge:2.0.3
-```
-
-The `--insecure-ignore-tlog=true` flag is intentional: these signatures are deliberately kept out of any public transparency log. A successful check confirms the image digest was signed by the maintainer's key.
+The release is signed two separate ways, with no dependency on any outside transparency log or third-party service. The verification material lives in the `signatures/` folder of the code repository.
 
 ### Post-quantum signature (ML-DSA-65)
 
-A second signature uses ML-DSA-65, a scheme standardized for the era of quantum computers (FIPS 204). Using the files in `signatures/`:
+ML-DSA-65 is standardized for the era of quantum computers (FIPS 204):
 
 ```bash
 pqsign verify \
-  --pub hiddenforge-mldsa.pub \
+  --pub sambent-mldsa.pub \
   --sig hiddenforge.digest.mldsa \
   --in  hiddenforge.digest
 ```
 
 ### Hardware key (YubiKey / SSH-FIDO2)
 
-The third signature was made by a physical security key, so it can't be produced by software alone:
+This signature was made by a physical security key, so it can't be produced by software alone - not even by someone who has stolen the maintainer's disk:
 
 ```bash
 ssh-keygen -Y verify \
@@ -57,28 +52,47 @@ ssh-keygen -Y verify \
   < hiddenforge.digest
 ```
 
-All three sign the same image digest. Any one of them confirms authenticity; together they cover different kinds of risk: a leaked software key, a future quantum attack, and impersonation without the hardware token.
+Both sign the same image digest. Together they cover different kinds of risk: a future quantum attack, and impersonation without the hardware token.
+
+### A note on cosign, and on the signing key
+
+Releases up to **2.0.3** additionally carried a cosign signature. From 2.0.4 cosign is no longer used: it was the last part of the process that depended on external tooling, and the ML-DSA + hardware pair is the attestation. `cosign.pub` is kept in the repository so the older releases remain verifiable.
+
+Also from 2.0.4, the maintainer signs with a single per-identity key rather than a per-project one. `allowed-signers` retains **every** key that has ever signed a release, so earlier releases still verify. If you verified an earlier release, you are consciously accepting a new key - that is worth noticing, because a signing key changing without explanation is exactly what a compromise looks like.
 
 ## 2. Reproduce the build yourself
 
 Signatures tell you *who* signed the image. A reproducible build tells you *what's in it*: that it was built from the public source and nothing was slipped in along the way.
 
-HiddenForge builds reproducibly. Build the same source commit twice, on any machine, and you get a **byte-for-byte identical image** with the same digest. That's only possible because the build strips out the few things that normally vary between builds (timestamps and package-manager bookkeeping), so the result depends only on the source.
+Build the same source commit twice, on any machine, and you get a **byte-for-byte identical image** with the same digest.
 
-To check it yourself, check out the release tag and rebuild:
+**Build from a fresh clone.** This is not a stylistic preference - see the warning below.
 
 ```bash
-git checkout v2.0.3
+git clone https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
+git checkout v2.0.4
+
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v2.0.4)
 docker buildx build \
-  --platform linux/amd64 \
-  --build-arg SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
+  --platform linux/amd64,linux/arm64 \
+  --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH \
+  --provenance=false \
   --output type=oci,dest=build.tar,rewrite-timestamp=true .
+
+tar -xOf build.tar index.json \
+  | python3 -c 'import json,sys;print(json.load(sys.stdin)["manifests"][0]["digest"])'
 ```
 
-The amd64 image built this way is byte-for-byte identical to the published one: its layers and config match the published `linux/amd64` manifest exactly. That confirms the release was built from this public source and nothing else, with no trust in the maintainer required.
+That digest must match `signatures/hiddenforge.digest`.
 
-> Reproducibility applies from **2.0.3** onward. The earlier 2.0.2 image was built before this landed, so rebuild-and-match works for 2.0.3 and later; the signatures cover every published release.
+### Two flags that are load-bearing
+
+**`--provenance=false`.** buildx attaches a SLSA provenance attestation containing wall-clock build timestamps, and that attestation is carried *inside the image index* - so leaving it enabled changes the index digest on every build, even when the images themselves are identical. The published digest could never be reproduced.
+
+**A fresh clone.** `rewrite-timestamp` *clamps* file modification times to `SOURCE_DATE_EPOCH` (`min(mtime, epoch)`); it does not set them all equal. In a fresh clone every file's mtime is the checkout time, which is newer than the commit time, so they all clamp to the same value and the build is deterministic. In a working tree where files were edited at different times, anything *older* than `SOURCE_DATE_EPOCH` keeps its own mtime and is baked into the layer verbatim - producing a digest that only that particular tree can generate. Releases are built from a pristine checkout for exactly this reason.
+
+> Reproducibility applies from **2.0.4** onward under this procedure. The signatures cover every published release.
 
 ## If a check fails
 
-If a signature doesn't verify, or a rebuild doesn't match a release's documented digest, **do not run the image**. Stop and ask on the project's channels. A failed check is exactly the signal this is here to give you.
+If a signature doesn't verify, or a rebuild doesn't match the documented digest, **do not run the image**. Stop and ask on the project's channels. A failed check is exactly the signal this is here to give you.
