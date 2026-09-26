@@ -7,7 +7,7 @@ A hardened container that turns a web app you already run into a Tor `.onion` se
 No. Point it at your app with one environment variable and it handles the Tor side. To trust it, read [How It Works](How-It-Works) and [The Security Model](Security-Model).
 
 **Docker or Podman?**
-Both. There's a compose file for each. Rootless Podman needs slightly different capabilities, which the Podman compose file already sets.
+Both. There's a compose file for each. Rootless Podman needs slightly different capabilities, which the Podman compose file already sets. Two things are Podman-specific, and the README's Podman section walks through both: run it with Docker Compose on the Podman socket (the only way every resource limit is applied), and enable linger plus `podman-restart.service` once, or it won't come back after a reboot.
 
 **How long until my address is live?**
 A few minutes on first boot. Tor has to bootstrap fully and publish the service. The container reports "healthy" only when it's genuinely reachable, so wait for that.

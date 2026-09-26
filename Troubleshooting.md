@@ -90,6 +90,17 @@ needed it; that was wrong. The runtime's default seccomp profile and Tor's own
 sandbox stack correctly (measured on Docker and on rootless Podman), and running
 unconfined only removes the filter from everything that isn't Tor.
 
+## It didn't come back after a reboot (Podman)
+
+Podman restarts containers at boot only if their restart policy is `always` (the shipped Podman file sets it) and only when two things are enabled for your user, once:
+
+```bash
+loginctl enable-linger $USER
+systemctl --user enable podman-restart.service
+```
+
+`hiddenforge doctor` checks all three. Docker needs nothing extra.
+
 ## Nothing works and the clock looks wrong
 
 Tor needs the host clock to be roughly correct, within about 30 minutes of real
