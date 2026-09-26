@@ -14,17 +14,22 @@ The container's entrypoint runs as root just long enough to set things up, then 
 
 1. **It reads your settings.** It scans the environment for any variable ending in `_TOR_SERVICE_HOSTS` and turns each one into a hidden service. It processes them in a fixed order so the generated config is always identical for the same input.
 
-2. **It resolves your backend.** For a mapping like `80:web:80`, it looks up the name `web` on the container network and records its current IP address. Tor only ever gets an IP, never a name. (This is a snapshot taken at startup, which matters for upgrades; more on that below.)
+2. **It resolves your backend.** For a mapping like `80:web:80`, it looks up the name `web` on the container network and records its current IP address. Tor only ever gets an IP, never a name, so this lookup is re-checked later (step 7). A name that doesn't resolve yet, for example because the backend is still starting after a reboot, leaves that service out for now rather than failing the whole container.
 
 3. **It writes the Tor config.** It generates a `torrc` from scratch with the hardening baked in (the full list is on the [Security Model](Security-Model) page), then sets the ownership and permissions Tor insists on. The data directory has to be private (mode `0700`) or Tor refuses to start.
 
 4. **It drops privileges and starts Tor.** It uses `su-exec` to switch from root to the `tor` user and launches Tor. From here on, Tor is not running as root.
 
-5. **It waits for Tor to be ready.** It watches for Tor's control socket to appear, checking as the `tor` user because the data directory is locked down. It waits up to two minutes.
+5. **It waits for Tor to be ready.** It watches for Tor's control socket to appear, checking as the `tor` user because the data directory is locked down. If Tor exits while it waits, the container stops at once with Tor's exit code instead of waiting out the clock.
 
-6. **It starts Vanguards.** Once Tor is up, it launches the Vanguards addon, which connects to Tor over that control socket and adds guard-protection defenses. If Vanguards can't start, the container logs a warning and keeps running anyway; your service still works, with slightly less protection.
+6. **It starts Vanguards.** Once Tor is up, it launches the Vanguards addon, which connects to Tor over that control socket and adds guard-protection defenses. If Vanguards can't start yet, the container keeps running and keeps trying; your service still works, with slightly less protection meanwhile.
 
-7. **It supervises.** From then on it watches both processes. If Tor exits, the container exits, because Tor is the whole point. If Vanguards crashes, it's restarted, up to a few times before it's left off for the rest of that run.
+7. **It supervises.** From then on it watches three things:
+   - **Tor.** If Tor exits, the container exits, because Tor is the whole point, and the restart policy brings it back.
+   - **Vanguards.** If it crashes it's restarted; if it keeps crashing it's paused for ten minutes and then tried again. It is never given up on for good.
+   - **Your backends' names.** Every 30 seconds it looks them up again. If a backend now answers at a different IP (it was recreated), or a name that didn't resolve at startup now does, and two lookups in a row agree, the container restarts so Tor gets the new address. A lookup that fails is never a reason to restart.
+
+8. **It publishes your address.** Once Tor has established introduction points for a service, the address is written to `<name>.onion` next to the service folder, readable by your host user. It is not written earlier, so the file never names an address nobody can reach yet.
 
 ## How your address survives restarts
 
@@ -32,7 +37,14 @@ Your `.onion` address is a key file on disk, kept in the folder you mounted at `
 
 ## How "healthy" is decided
 
-Docker's health check doesn't just ask "is Tor running?" A running-but-stuck Tor (say, a censored network) would pass that and lie to you. Instead, HiddenForge asks Tor two questions over the control socket: has it bootstrapped all the way to 100%, and has it actually built a circuit? Only if both are true does the container report itself healthy. That's why "healthy" can take a couple of minutes on first boot, and why it means something real when it arrives.
+Docker's health check doesn't just ask "is Tor running?" A running-but-stuck Tor (say, a censored network) would pass that and lie to you. Instead, HiddenForge asks Tor over the control socket, and reports healthy only when all of these hold:
+
+- at least one onion service is configured;
+- Tor has bootstrapped to 100% and built a circuit;
+- every service has an address **and** established introduction points, the relays clients actually use to reach it (a service without them is unreachable, whatever its address file says);
+- the Vanguards addon is running.
+
+That's why "healthy" can take a few minutes on first boot, and why it means something real when it arrives. `hiddenforge status` reports the same verdict, with the reason when it's not ready.
 
 ## The moving parts, named
 

@@ -29,16 +29,45 @@ It must equal the contents of `signatures/hiddenforge.digest` in the [code repos
 
 The release is signed two separate ways, with no dependency on any outside transparency log or third-party service. The verification material lives in the `signatures/` folder of the code repository.
 
-### Post-quantum signature (ML-DSA-65)
+### The one-command check
 
-ML-DSA-65 is standardized for the era of quantum computers (FIPS 204):
+The `hiddenforge` CLI (`scripts/hiddenforge` in the repository, Python 3.10 or later) does the digest check and both signature checks together. Run it from the root of a clone of the repository, where it reads `signatures/`, or point it there with `--sigdir`:
 
 ```bash
-pqsign verify \
-  --pub sambent-mldsa.pub \
-  --sig hiddenforge.digest.mldsa \
-  --in  hiddenforge.digest
+git clone https://sambent.dev/sam/HiddenForge.git && cd HiddenForge
+scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:<version> --json
 ```
+
+It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if the post-quantum half cannot be checked, unless you explicitly pass `--allow-classical-only`.
+
+### Check the keys first
+
+A signature file verifies against whatever public key sits beside it. Someone able to replace the signatures could replace the keys next to them too, so **the keys are the trust anchor**. Before trusting the manual commands below, confirm the key files match these values (the same ones pinned in the CLI and printed in the README):
+
+```bash
+ssh-keygen -lf allowed-signers   # SHA256:wL6piZbyXpTOzT7Z66f/Q+vegj0Ml0ZwVouGJ06+3Q0
+                                 # SHA256:YcUo1tBtj+Mlnpv9QpsWnJcMt77B4SipyD6OWSMjMB4
+sha256sum sambent-mldsa.pub      # 4ae873ade7ee596c815f55f3052c0f01020b1817f86eaf15ab67c8fc77cbfd22
+```
+
+Compare them against a copy you got some other way (an earlier download, a trusted contact) rather than only against this page.
+
+### Post-quantum signature (ML-DSA-65)
+
+ML-DSA-65 is standardized for the era of quantum computers (FIPS 204). Stock OpenSSL 3.5 or later verifies it; older OpenSSL has no ML-DSA. The key and signature files carry a 16-byte header in front of the standard encoding, which the first two lines strip. Run this inside `signatures/`:
+
+```bash
+# ML-DSA-65 with stock OpenSSL 3.5 or later (strip pqsign's 16-byte headers,
+# wrap the raw key as a SubjectPublicKeyInfo, verify)
+tail -c +17 sambent-mldsa.pub > /tmp/mldsa.key
+tail -c +17 hiddenforge.digest.mldsa > /tmp/mldsa.sig
+{ printf '\060\202\007\262\060\013\006\011\140\206\110\001\145\003\004\003\022\003\202\007\241\000'
+  cat /tmp/mldsa.key; } > /tmp/mldsa.der
+openssl pkeyutl -verify -pubin -keyform DER -inkey /tmp/mldsa.der \
+  -in hiddenforge.digest -sigfile /tmp/mldsa.sig
+```
+
+It prints `Signature Verified Successfully`.
 
 ### Hardware key (YubiKey / SSH-FIDO2)
 

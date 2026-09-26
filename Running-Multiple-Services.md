@@ -8,55 +8,35 @@ Every environment variable ending in `_TOR_SERVICE_HOSTS` becomes its own hidden
 
 ## Example: a public site and a private panel
 
+Start from the shipped `docker-compose.yml` (see [Quickstart](Quickstart)) and
+keep every setting on the `tor` service as it is. Change only its
+`environment` and `depends_on`, and add one backend per site:
+
 ```yaml
 services:
   tor:
-    image: sambent.dev/sam/hiddenforge:latest
-    restart: unless-stopped
-    cap_drop: [ALL]
-    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
-    security_opt:
-      - no-new-privileges:true
-      - seccomp=unconfined
-      - apparmor=docker-default
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=64m
-      - /etc/tor:rw,noexec,nosuid,nodev,size=8m
-      - /var/lib/tor:rw,noexec,nosuid,nodev,size=64m,uid=100,gid=101,mode=0700
-    mem_limit: 512m
-    memswap_limit: 512m
-    pids_limit: 256
-    ulimits:
-      nofile: {soft: 8192, hard: 8192}
-      nproc:  {soft: 256,  hard: 256}
+    # ...everything else exactly as shipped...
     environment:
       BLOG_TOR_SERVICE_HOSTS:  "80:blog:80"
       ADMIN_TOR_SERVICE_HOSTS: "80:admin:8080"
-    volumes:
-      - ./tor-keys:/var/lib/tor/hidden_service
-    networks: [tor-internal, tor-external]
-    depends_on: [blog, admin]
+    depends_on:
+      - blog
+      - admin
 
   blog:
     image: nginx:alpine
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=32m
-      - /var/cache/nginx:rw,noexec,nosuid,nodev,size=32m
-      - /var/run:rw,noexec,nosuid,nodev,size=8m
-    networks: [tor-internal]
+    # ...the same hardening as the shipped `web` service...
+    networks:
+      - tor-internal
 
   admin:
     image: your-admin-app:latest
-    read_only: true
-    networks: [tor-internal]
-
-networks:
-  tor-internal:
-    internal: true
-  tor-external: {}
+    # ...the same hardening as the shipped `web` service...
+    networks:
+      - tor-internal
 ```
+
+Remove the shipped `web` service if nothing uses it any more.
 
 This gives you two separate `.onion` addresses. Read the folder names to get each one:
 
@@ -83,7 +63,7 @@ Each mapping is `onion_port:backend_name:backend_port`. There is a two-part shor
 
 ## If one mapping is wrong
 
-HiddenForge is forgiving about mistakes. A single bad mapping (an invalid port, an unreachable backend name) is skipped with a warning in the logs, and the rest of your services still come up. An invalid service name skips just that one variable. The container keeps running either way, so if a service is missing, check the logs for a `Skipping` line rather than assuming the whole container failed.
+HiddenForge is forgiving about mistakes. A single bad mapping (an invalid port, a malformed entry) is skipped, and the rest of your services still come up. An invalid service name skips just that one variable. A backend name that doesn't resolve yet is skipped too, and added automatically once it resolves. The container keeps running either way. If a service is missing, `hiddenforge status --json` lists every skipped mapping and why under `dropped_mappings` (container logging is off by design, so the logs won't tell you).
 
 ## Keep the security settings on every backend
 

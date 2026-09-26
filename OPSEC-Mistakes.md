@@ -43,7 +43,7 @@ HiddenForge hardens the container, not the machine under it.
 ## Small technical slips that matter
 
 - **Clock drift.** If the host clock is off by more than about half an hour, Tor can't validate the network and won't start. Keep time synced.
-- **Leaving logs on.** HiddenForge turns off the container's host log by default. If you turn logging back on for debugging, remember it writes request data to the host disk. Turn it off again.
+- **Leaving logs on.** HiddenForge turns off the container's host log by default. If you turn logging back on for debugging, remember it writes Tor's log (startup, warnings, and the timing of events) to the host disk. Turn it off again. `hiddenforge status` and `hiddenforge doctor` answer most questions without it.
 - **Running as full root unnecessarily.** Prefer rootless Podman where you can. A container escape then lands in an unprivileged user namespace, not on the host as root.
 
 ## The mindset

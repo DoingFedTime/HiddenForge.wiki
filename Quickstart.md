@@ -4,68 +4,36 @@ This gets you a working `.onion` address pointing at a web app. The example uses
 
 You need Docker (or Podman) with the Compose plugin. Nothing else.
 
-## 1. Create a folder and a compose file
+## 1. Create a folder and get the compose file
 
-Make a folder to hold your setup and a place for the keys:
+Make a folder to hold your setup and a place for the keys, then download the
+compose file the project ships and tests:
 
 ```bash
 mkdir -p hiddenforge/tor-keys
 cd hiddenforge
+curl -O https://sambent.dev/sam/HiddenForge/raw/branch/master/docker-compose.yml
 ```
 
-Save this as `docker-compose.yml`:
+Use that file rather than writing your own. Every hardening setting in it
+(dropped capabilities, read-only filesystem, no swap, process limit, logging
+off, the healthcheck) is measured by the project's end-to-end tests, and a
+hand-copied version drifts. On rootless Podman, use `podman-compose.yml` from
+the same place instead.
 
-```yaml
-networks:
-  tor-internal:
-    internal: true          # backend lives here: no internet, no exposure
-  tor-external: {}          # lets the tor container reach the Tor network
-
-services:
-  tor:
-    image: sambent.dev/sam/hiddenforge:latest
-    restart: unless-stopped
-    cap_drop: [ALL]
-    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
-    security_opt:
-      - no-new-privileges:true
-      - seccomp=unconfined          # Tor's own sandbox does the syscall filtering
-      - apparmor=docker-default
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=64m
-      - /etc/tor:rw,noexec,nosuid,nodev,size=8m
-      - /var/lib/tor:rw,noexec,nosuid,nodev,size=64m,uid=100,gid=101,mode=0700
-    mem_limit: 512m
-    memswap_limit: 512m             # equal to mem_limit means no swap, keys never hit disk
-    pids_limit: 256
-    environment:
-      # onion_port : backend_service_name : backend_port
-      MYSITE_TOR_SERVICE_HOSTS: "80:web:80"
-    volumes:
-      - ./tor-keys:/var/lib/tor/hidden_service   # your .onion key lives here
-    networks: [tor-internal, tor-external]
-    depends_on: [web]
-
-  web:
-    image: nginx:alpine             # replace with your own app
-    restart: unless-stopped
-    read_only: true
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev,size=32m
-      - /var/cache/nginx:rw,noexec,nosuid,nodev,size=32m
-      - /var/run:rw,noexec,nosuid,nodev,size=8m
-    networks: [tor-internal]        # reachable by tor, not from the internet
-```
+It defines two services: `tor` (HiddenForge) and `web`, a placeholder nginx
+backend that sits only on the internal network, reachable by Tor and not from
+the internet.
 
 > The image is published to both `sambent.dev/sam/hiddenforge` and Docker Hub (`doingfedtime/hiddenforge`). Both serve the identical digest; use whichever you prefer.
 
 ## 2. Understand the one line you edit
 
-The only required setting is the service-hosts variable:
+The only required setting is the service-hosts variable, on the line marked
+`<-- EDIT`:
 
 ```yaml
-MYSITE_TOR_SERVICE_HOSTS: "80:web:80"
+MYAPP_TOR_SERVICE_HOSTS: "80:web:80"
 ```
 
 Read it left to right as **`onion_port : backend_name : backend_port`**:
@@ -74,7 +42,7 @@ Read it left to right as **`onion_port : backend_name : backend_port`**:
 - `web` is the name of your backend service in this compose file. HiddenForge looks it up on the internal network and finds its address for you.
 - `80` is the port your backend actually listens on.
 
-The prefix (`MYSITE`) becomes your service's folder name, lowercased with underscores turned into hyphens. So `MYSITE` becomes a service called `mysite`. You can name it anything.
+The prefix (`MYAPP`) becomes your service's folder name, lowercased with underscores turned into hyphens. So `MYAPP` becomes a service called `myapp`. Rename it to anything (letters, digits, `_` and `-`), for example `MYSITE`; the rest of this page uses `mysite`.
 
 ## 3. Start it
 
@@ -82,7 +50,7 @@ The prefix (`MYSITE`) becomes your service's folder name, lowercased with unders
 docker compose up -d
 ```
 
-The first start takes a few minutes. Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. Two to three minutes is normal on a first run. The container reports itself "healthy" only once it is genuinely reachable, not just running.
+The first start takes a few minutes. Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. Two to six minutes is normal on a first run, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is genuinely reachable, not just running. Later restarts take seconds.
 
 ## 4. Get your address
 
@@ -100,6 +68,6 @@ Your address lives in the `./tor-keys` folder you created. **Back it up.** If yo
 
 ## Next
 
-- Swap `nginx:alpine` for your own app image, keep it on `tor-internal` only, and restart.
+- Swap `nginx:alpine` for your own app image, keep it on `tor-internal` only, and run `docker compose up -d` again. HiddenForge notices the backend's new address by itself.
 - Serving more than one site? See [Running Multiple Services](Running-Multiple-Services).
 - Want to know what just happened under the hood? See [How It Works](How-It-Works).
