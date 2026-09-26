@@ -74,8 +74,9 @@ restart no longer fails on the directory a previous start prepared.
 ## Vanguards isn't running
 
 `hiddenforge status --json` reports `vanguards: false`. Your service still works
-on Tor's built-in vanguards-lite protection; it's degraded, not down. Restarting
-the container starts the addon again.
+on Tor's built-in vanguards-lite protection; it's degraded, not down.
+HiddenForge restarts the addon by itself; if it keeps crashing it pauses for ten
+minutes and tries again. Restarting the container retries at once.
 
 ## Tor can't reach the network at all
 
