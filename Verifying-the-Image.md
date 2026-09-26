@@ -13,7 +13,7 @@ docker pull sambent.dev/sam/hiddenforge:2.0.4   # the maintainer's own registry
 docker pull doingfedtime/hiddenforge:2.0.4      # Docker Hub
 ```
 
-Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch - stop and ask.
+Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
 
 The digest, not the tag, is what the signatures are over. Check which digest you actually received:
 
@@ -71,7 +71,7 @@ It prints `Signature Verified Successfully`.
 
 ### Hardware key (YubiKey / SSH-FIDO2)
 
-This signature was made by a physical security key, so it can't be produced by software alone - not even by someone who has stolen the maintainer's disk:
+This signature was made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk:
 
 ```bash
 ssh-keygen -Y verify \
@@ -88,7 +88,7 @@ Both sign the same image digest. Together they cover different kinds of risk: a 
 
 Releases up to **2.0.3** additionally carried a cosign signature. From 2.0.4 cosign is no longer used: it was the last part of the process that depended on external tooling, and the ML-DSA + hardware pair is the attestation. `cosign.pub` is kept in the repository so the older releases remain verifiable.
 
-Also from 2.0.4, the maintainer signs with a single per-identity key rather than a per-project one. `allowed-signers` retains **every** key that has ever signed a release, so earlier releases still verify. If you verified an earlier release, you are consciously accepting a new key - that is worth noticing, because a signing key changing without explanation is exactly what a compromise looks like.
+Also from 2.0.4, the maintainer signs with a single per-identity key rather than a per-project one. `allowed-signers` retains **every** key that has ever signed a release, so earlier releases still verify. If you verified an earlier release, you are consciously accepting a new key, and that is worth noticing, because a signing key changing without explanation is exactly what a compromise looks like.
 
 ## 2. Reproduce the build yourself
 
@@ -96,7 +96,7 @@ Signatures tell you *who* signed the image. A reproducible build tells you *what
 
 Build the same source commit twice, on any machine, and you get a **byte-for-byte identical image** with the same digest.
 
-**Build from a fresh clone.** This is not a stylistic preference - see the warning below.
+**Build from a fresh clone.** This is not a stylistic preference; see the warning below.
 
 ```bash
 git clone https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
@@ -117,9 +117,9 @@ That digest must match `signatures/hiddenforge.digest`.
 
 ### Two flags that are load-bearing
 
-**`--provenance=false`.** buildx attaches a SLSA provenance attestation containing wall-clock build timestamps, and that attestation is carried *inside the image index* - so leaving it enabled changes the index digest on every build, even when the images themselves are identical. The published digest could never be reproduced.
+**`--provenance=false`.** buildx attaches a SLSA provenance attestation containing wall-clock build timestamps, and that attestation is carried *inside the image index*, so leaving it enabled changes the index digest on every build, even when the images themselves are identical. The published digest could never be reproduced.
 
-**A fresh clone.** `rewrite-timestamp` *clamps* file modification times to `SOURCE_DATE_EPOCH` (`min(mtime, epoch)`); it does not set them all equal. In a fresh clone every file's mtime is the checkout time, which is newer than the commit time, so they all clamp to the same value and the build is deterministic. In a working tree where files were edited at different times, anything *older* than `SOURCE_DATE_EPOCH` keeps its own mtime and is baked into the layer verbatim - producing a digest that only that particular tree can generate. Releases are built from a pristine checkout for exactly this reason.
+**A fresh clone.** `rewrite-timestamp` *clamps* file modification times to `SOURCE_DATE_EPOCH` (`min(mtime, epoch)`); it does not set them all equal. In a fresh clone every file's mtime is the checkout time, which is newer than the commit time, so they all clamp to the same value and the build is deterministic. In a working tree where files were edited at different times, anything *older* than `SOURCE_DATE_EPOCH` keeps its own mtime and is baked into the layer verbatim, producing a digest that only that particular tree can generate. Releases are built from a pristine checkout for exactly this reason.
 
 > Reproducibility applies from **2.0.4** onward under this procedure. The signatures cover every published release.
 
