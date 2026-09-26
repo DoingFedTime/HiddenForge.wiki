@@ -22,6 +22,7 @@ The container starts as root only long enough to write the config and fix permis
 - **Resource caps.** Memory, CPU, process count, and open-file limits are bounded, so a fork bomb or memory blowup is contained.
 - **Podman caveat.** `podman-compose` silently ignores `memswap_limit` (every version) and `pids_limit` (before 1.1). On a host with swap, pass the limits on the command line as the shipped `podman-compose.yml` explains, and let `hiddenforge doctor` confirm them.
 - **No host logs.** Docker is told to write no log file for the container, matching Tor's own "avoid disk writes" setting.
+- **No DNS leaves the container.** Your backend's name still resolves on the internal network, but a name the container runtime can't answer (for example, a backend that is down) is never passed on to your host's DNS provider, where its timing would line up with your onion's outages. Tor itself needs no DNS.
 
 ### Tor is configured for a service, not a client
 - It will **never become a relay or exit node** (`ClientOnly`, plus an exit policy that rejects everything). It won't carry other people's traffic.
