@@ -42,6 +42,7 @@ Docker's health check doesn't just ask "is Tor running?" A running-but-stuck Tor
 - at least one onion service is configured;
 - Tor has bootstrapped to 100% and built a circuit;
 - every service has an address **and** established introduction points, the relays clients actually use to reach it (a service without them is unreachable, whatever its address file says);
+- Tor has uploaded each service's descriptor to the network (clients find a service through it; without the upload a client cannot reach it, even with introduction points up);
 - the Vanguards addon is running.
 
 That's why "healthy" can take a few minutes on first boot, and why it means something real when it arrives. `hiddenforge status` reports the same verdict, with the reason when it's not ready.
