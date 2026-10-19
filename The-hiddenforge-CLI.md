@@ -24,7 +24,7 @@ Every subcommand accepts `--json`. The list below is the `commands` array in `ma
 
 | Command | What it does | Key flags (defaults in brackets) |
 |---|---|---|
-| `setup` | Writes a compose fragment and a deploy script. Touches none of your files. | `--backend host:port`, `--name` [`myapp`], `--out` / `-o` [`./hiddenforge-deploy`], `--onion-port` [`80`], `--service` / `--services` (multi-service), `--image`, `--keys` [`./tor-keys`], `--container` [`tor`], `--runtime docker\|podman` [`docker`], `--force`, `--non-interactive` |
+| `setup` | Writes four files into `--out`: `compose.service.yml` (the fragment), `deploy.sh`, `README.txt` and `hiddenforge.json`. Touches none of your files. | `--backend host:port`, `--name` [`myapp`], `--out` / `-o` [`./hiddenforge-deploy`], `--onion-port` [`80`], `--service` / `--services` (multi-service), `--image`, `--keys` [`./tor-keys`], `--container` [`tor`], `--runtime docker\|podman` [`docker`], `--force`, `--non-interactive` |
 | `info` | Prints the machine contract (`manifest.json`). | `--json` |
 | `version` | Prints name, version and contract version. | `--json` |
 | `show` | Prints the `.onion` address(es). | `--keys`, `--name`, `--container` (asks the container, as the tor user, for an address the host cannot read) |
@@ -60,8 +60,8 @@ With `--json`, stdout carries exactly one JSON document and nothing else. Any na
 
 | Rule | Detail |
 |---|---|
-| One document | A single line of JSON, keys sorted. |
-| Always present | `ok` (true only when the exit code is 0) and `exit_code`. |
+| One document | A single line of JSON, keys sorted. (`info --json` is the exception: it prints the manifest itself, indented, without `ok` or `exit_code`.) |
+| Always present | `ok` (true only when the exit code is 0) and `exit_code`, on every command except `info`. |
 | Nulls kept | A field with no value is `null`, not omitted. A script polling for an address can tell "no address yet" (`onion: null`) from "field missing". |
 | Errors | A failure puts the reason in an `error` field and still exits non-zero. |
 | No prompts off a TTY | A command that would prompt exits 130 with an "aborted at prompt (no TTY)" error instead of hanging. |
@@ -108,7 +108,7 @@ How the dispatch behaves:
 |---|---|---|
 | `HIDDENFORGE_ENGINE` | Container engine for every inspect, exec and run. Accepts `docker` or `podman`. | `docker` if it is on `PATH`, otherwise `podman` |
 | `HIDDENFORGE_IMAGE` | Image used by `setup`, `vanity` and similar. | `sambent.dev/sam/hiddenforge:latest` |
-| `HIDDENFORGE_KEYS_DIR` | Default for every `--keys` flag. | `./tor-keys` |
+| `HIDDENFORGE_KEYS_DIR` | Default for every `--keys` flag except `setup`'s, which always defaults to `./tor-keys`. | `./tor-keys` |
 
 ## What `doctor` checks
 
@@ -116,12 +116,12 @@ How the dispatch behaves:
 
 Two behaviours are new in 2.1.0 and affect how your deployment is judged.
 
-**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If Podman labels the container with `PODMAN_SYSTEMD_UNIT`, meaning a systemd unit runs it, `doctor` checks the unit instead:
+**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only after confirming the unit really runs this container: the container's `conmon` process must be inside the unit's cgroup. A label naming some other unit counts for nothing.
 
 | Check | Pass condition | Severity |
 |---|---|---|
 | Unit restarts the container | The unit has `Restart=always` | fail |
-| Container returns after a reboot | The unit's file state is `enabled` | warn |
+| Container returns after a reboot | The unit's file state is `enabled` (a generated quadlet unit is reported as such: it starts at boot only if its `[Install]` section says so) | warn |
 | User services run without a login session | linger is on (checked when the engine is Podman) | warn |
 
 The unit is read with `systemctl --user show`, then without `--user`. If it cannot be read, the check fails and names the unit.
@@ -129,5 +129,3 @@ The unit is read with `systemctl --user show`, then without `--user`. If it cann
 **Host-network containers and DNS.** A container on the host network uses the host's resolver and cannot be given `dns:`. So `doctor` checks something else: whether any backend in `*_TOR_SERVICE_HOSTS` is a hostname. A hostname raises a warning that lists the names, and the fix is to give those backends as an IP or `localhost`, which are never looked up and pass. Outside host networking, the check wants `dns:` set to a loopback address.
 
 For the Podman-specific checks (capabilities, linger, `podman-restart.service`), see [Rootless Podman](Rootless-Podman).
-
-<!-- sources: Python>=3.10 guard -> scripts/hiddenforge:51-53; install cmd + stdlib only -> README.md:73-76; 2.0.4 no CLI -> README.md:161; 14 commands -> manifest.json:12-27; flags/defaults -> scripts/hiddenforge:3243-3372; help text for --tool/--require-aead -> scripts/hiddenforge:3308-3313,3339-3346; openssl refused -> scripts/hiddenforge:3308-3310; sbom host-only/syft -> README.md:291-293; verify-image pinned keys -> README.md:280-284; setup example -> README.md:62-71; --json stdout/stderr -> scripts/hiddenforge:186-191,3228-3230; one doc, ok/exit_code, nulls kept -> scripts/hiddenforge:174-183; sort_keys -> :182; error field -> README.md:481-483, scripts/hiddenforge:2007; no prompts off TTY -> README.md:80-81, scripts/hiddenforge:2003; poll pattern -> manifest.json:64; exit codes -> scripts/hiddenforge:96-110, manifest.json:43-50; show exit 4 -> README.md:481-483; doctor exit 1/0 + warnings -> scripts/hiddenforge:1536-1549; in-image dispatch set -> entrypoint.py:56-57; AS_TOR su-exec -> entrypoint.py:52-55,58,93-94; doctor --keys-only -> entrypoint.py:90-92, scripts/hiddenforge:1360; vanity.py -> entrypoint.py:86-87; image KEYS_DIR env -> Dockerfile:43; age/gpg not in image -> Dockerfile:44-45; docker run examples -> README.md:89-90; env vars -> scripts/hiddenforge:62,66,195,487-500; doctor checks list -> scripts/hiddenforge:1381-1549; seccomp fail -> :1412-1415; systemd checks -> :1246-1277,1295-1299,1218-1233; host-network DNS check -> :1493-1505; non-host dns check -> :1506-1511; setup runtime in-image 11 not status/verify-image/sbom -> entrypoint.py:56-57 -->

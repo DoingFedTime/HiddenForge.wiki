@@ -19,7 +19,8 @@ Use that file rather than writing your own. Every hardening setting in it
 (dropped capabilities, read-only filesystem, no swap, process limit, logging
 off, the healthcheck) is measured by the project's end-to-end tests, and a
 hand-copied version drifts. On rootless Podman, use `podman-compose.yml` from
-the same place instead.
+the same place instead, and follow [Rootless Podman](Rootless-Podman): it needs
+two settings to survive a reboot and reads the address differently.
 
 It defines two services: `tor` (HiddenForge) and `web`, a placeholder nginx
 backend that sits only on the internal network, reachable by Tor and not from
@@ -57,6 +58,9 @@ The first start takes a few minutes. Tor has to connect to the network, bootstra
 ```bash
 docker compose exec tor cat /var/lib/tor/hidden_service/mysite/hostname
 ```
+
+On rootless Podman, read it as the `tor` user instead (see [Rootless Podman](Rootless-Podman) for why):
+`... exec tor su-exec tor cat /var/lib/tor/hidden_service/mysite/hostname`.
 
 That prints your `.onion`. Open it in Tor Browser and you should see your backend.
 

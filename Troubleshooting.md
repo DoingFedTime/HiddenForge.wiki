@@ -22,8 +22,9 @@ published, and fetching the network's relay descriptors can take several
 minutes on a slow link. `hiddenforge status --json` says what it is waiting for
 (for example `bootstrap not at 100%`). Give it five minutes before worrying.
 
-"Healthy" means more than "running": bootstrapped, a circuit built, established
-introduction points for every service, and the Vanguards addon alive.
+"Healthy" means more than "running": bootstrapped, a circuit built, introduction
+points established and the descriptor uploaded for every service, and the
+Vanguards addon alive.
 
 ## The `.onion` loads but shows an error, not my site
 
@@ -37,7 +38,7 @@ Tor is working; the problem is between Tor and your backend.
 - **Did the backend just get recreated?** HiddenForge re-checks the backend's
   address every 30 seconds and restarts itself to follow a backend that moved
   to a new IP, so this heals within about a minute. It needs the restart policy
-  the shipped files set (`restart: unless-stopped`).
+  the shipped files set (`restart: unless-stopped` for Docker, `always` for Podman).
 
 ## One of my services is missing
 
@@ -55,9 +56,10 @@ services still come up. `hiddenforge status --json` lists every skipped entry in
   minute. If it never does, check that the backend is running, that its name is
   spelled the same as in the compose file, and that it is on `tor-internal`.
 
-For the others, fix the offending variable and recreate the container. Until
-every service is configured, `status` is not ready; with none configured at all,
-the container is reported unhealthy.
+For the others, fix the offending variable and recreate the container. `ready`
+means at least one service is reachable, so with several services also check
+that `dropped_mappings` in `hiddenforge status --json` is empty; with none
+configured at all, the container is reported unhealthy.
 
 ## The container won't stay running
 

@@ -23,7 +23,7 @@ skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.0 | sha256sum
 docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.1.0 | head -3
 ```
 
-It must equal the contents of `signatures/hiddenforge.digest` in the [code repository](https://sambent.dev/sam/HiddenForge).
+It must equal the contents of `signatures/hiddenforge.digest` in the [code repository](https://sambent.dev/sam/HiddenForge) (`sha256sum` prints the bare hex; the file has a `sha256:` prefix).
 
 ## 1. Check the signatures
 
@@ -38,6 +38,8 @@ git clone https://sambent.dev/sam/HiddenForge.git && cd HiddenForge
 scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:<version> --json
 ```
 
+`signatures/` on master holds the latest release's signatures. A release's signatures are committed *after* its tag (the digest depends on the tagged commit), so a checkout of a tag carries the release before it. To verify an older release, check out the commit that added its signatures (`git log -- signatures/hiddenforge.digest`), not its tag.
+
 It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if either half of the signature cannot be checked, unless you accept that explicitly: `--allow-classical-only` when the post-quantum half is missing, `--allow-pq-only` when the hardware half is. Either way the result says `complete: false`. A signature that is present but wrong is never excused.
 
 > **2.1.0 is signed with ML-DSA-65 only, for now.** The hardware key was not available at release, so `hiddenforge.digest.sig` is not in `signatures/` yet. The hardware signature will be made over the same digest and added there, with no new image. Until then, verify 2.1.0 with `--allow-pq-only`, and use the ML-DSA check below.
@@ -47,8 +49,8 @@ It verifies against release keys **pinned inside the CLI**, never against keys i
 A signature file verifies against whatever public key sits beside it. Someone able to replace the signatures could replace the keys next to them too, so **the keys are the trust anchor**. Before trusting the manual commands below, confirm the key files match these values (the same ones pinned in the CLI and printed in the README):
 
 ```bash
-ssh-keygen -lf allowed-signers   # SHA256:wL6piZbyXpTOzT7Z66f/Q+vegj0Ml0ZwVouGJ06+3Q0
-                                 # SHA256:YcUo1tBtj+Mlnpv9QpsWnJcMt77B4SipyD6OWSMjMB4
+ssh-keygen -lf allowed-signers   # SHA256:YcUo1tBtj+Mlnpv9QpsWnJcMt77B4SipyD6OWSMjMB4
+                                 # SHA256:wL6piZbyXpTOzT7Z66f/Q+vegj0Ml0ZwVouGJ06+3Q0
 sha256sum sambent-mldsa.pub      # 4ae873ade7ee596c815f55f3052c0f01020b1817f86eaf15ab67c8fc77cbfd22
 ```
 

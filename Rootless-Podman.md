@@ -77,7 +77,7 @@ That is the trade working as intended, and the address is still served. `hiddenf
 | `CHOWN` | Required | Required |
 | `SETUID` / `SETGID` | Required | Required |
 
-`podman-compose.yml` therefore lists `CHOWN`, `SETUID` and `SETGID` after `cap_drop: ALL`. `hiddenforge doctor` knows the difference: on a rootless engine it requires those three, and on rootful Docker it requires all five.
+`podman-compose.yml` therefore lists `CHOWN`, `SETUID` and `SETGID` after `cap_drop: ALL`. (`hiddenforge setup --runtime podman` still emits all five, because it cannot tell a rootless engine from a rootful one; on rootless Podman you may drop the two extra.) `hiddenforge doctor` knows the difference: on a rootless engine it requires those three, and on rootful Docker it requires all five.
 
 ## No healthcheck
 
@@ -131,5 +131,3 @@ hiddenforge doctor --container tor --keys ./tor-keys --json
 | `dns:` set to a loopback address | warn |
 
 These are measured inside the running container where possible, so the result reflects what was applied and not what the compose file asked for. For the full list, and for the systemd-unit case, see [The hiddenforge CLI](The-hiddenforge-CLI).
-
-<!-- sources: rootless model -> README.md:398-401; recommended path + commands -> README.md:403-429; podman-compose.yml:3-20; rootless check -> README.md:506-511; measured results -> README.md:431-437; reboot requirements -> README.md:413-416, podman-compose.yml:45-52, docs/PRODUCTION-READINESS.md:28 (R14); unless-stopped left stopped -> README.md:434-437; Docker 3 reboots -> CHANGELOG.md:194-195; su-exec tor reason -> README.md:424-428, podman-compose.yml:15-20; hostname 0600/no .onion file/show error -> README.md:472-489; show --container -> scripts/hiddenforge:3273-3275; caps table -> README.md:456-463; podman-compose.yml:55-64; doctor rootless set -> scripts/hiddenforge:153,163,1381; no healthcheck -> README.md:447-454, podman-compose.yml:109-126, manifest.json:62-63; disable:true -> podman-compose.yml:121-123; status runs check -> podman-compose.yml:125-126; podman-compose drops -> README.md:491-498, podman-compose.yml:85-94; workaround -> README.md:496-498; podman-compose cmds -> README.md:442-445; apparmor -> README.md:469-470, podman-compose.yml:71-72; seccomp -> README.md:466-467, podman-compose.yml:67-70; tmpfs options -> podman-compose.yml:77-81; dns -> podman-compose.yml:148-153; NET_BIND_SERVICE -> podman-compose.yml:164-168; doctor checks -> scripts/hiddenforge:1381-1398,1412-1415,1440-1445,1447-1462,1295-1320,1236-1243,1507-1511; README.md:499-504 -->

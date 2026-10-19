@@ -27,7 +27,7 @@ sudo hiddenforge backup --keys ./tor-keys --out ./keys-backup.tar.age
 podman unshare hiddenforge backup --keys ./tor-keys --out ./keys-backup.tar.age
 ```
 
-It uses `age` (asks for a passphrase) or `gpg` (`--tool gpg --passphrase-file FILE`, for scripts). Both produce authenticated encryption; unauthenticated `openssl` encryption is refused.
+It uses `age` (asks for a passphrase) or `gpg` (`--tool gpg --passphrase-file FILE`, for scripts). `age` always produces authenticated encryption; `gpg` does when it supports AEAD, and otherwise falls back to CFB with an integrity check unless you pass `--require-aead`, which refuses that fallback. Unauthenticated `openssl` encryption is refused.
 
 Then move that file off the server, to storage you control. Treat it like the private key it is:
 

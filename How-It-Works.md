@@ -20,7 +20,7 @@ The container's entrypoint runs as root just long enough to set things up, then 
 
 4. **It drops privileges and starts Tor.** It uses `su-exec` to switch from root to the `tor` user and launches Tor. From here on, Tor is not running as root.
 
-5. **It waits for Tor to be ready.** It watches for Tor's control socket to appear, checking as the `tor` user because the data directory is locked down. If Tor exits while it waits, the container stops at once with Tor's exit code instead of waiting out the clock.
+5. **It waits for Tor to be ready.** It watches for Tor's control socket to appear, checking as the `tor` user because the data directory is locked down. If Tor exits while it waits, the container stops within a second, with a failing exit code, instead of waiting out the clock.
 
 6. **It starts Vanguards.** Once Tor is up, it launches the Vanguards addon, which connects to Tor over that control socket and adds guard-protection defenses. If Vanguards can't start yet, the container keeps running and keeps trying; your service still works, with slightly less protection meanwhile.
 
@@ -29,7 +29,7 @@ The container's entrypoint runs as root just long enough to set things up, then 
    - **Vanguards.** If it crashes it's restarted; if it keeps crashing it's paused for ten minutes and then tried again. It is never given up on for good.
    - **Your backends' names.** Every 30 seconds it looks them up again. If a backend now answers at a different IP (it was recreated), or a name that didn't resolve at startup now does, and two lookups in a row agree, the container restarts so Tor gets the new address. A lookup that fails is never a reason to restart.
 
-8. **It publishes your address.** Once Tor has established introduction points for a service, the address is written to `<name>.onion` next to the service folder, readable by your host user. It is not written earlier, so the file never names an address nobody can reach yet.
+8. **It publishes your address.** Once Tor has established introduction points for a service and uploaded its descriptor, the address is written to `<name>.onion` next to the service folder, readable by your host user. It is not written earlier, so the file never names an address nobody can reach yet.
 
 ## How your address survives restarts
 
