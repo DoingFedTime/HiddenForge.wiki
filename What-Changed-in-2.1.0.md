@@ -8,7 +8,7 @@ The full record is in the [CHANGELOG](https://sambent.dev/sam/HiddenForge/src/br
 
 | Area | 2.0.4 | 2.1.0 |
 |---|---|---|
-| CLI | None. `docker run <image> version --json` just starts Tor. | 14 subcommands (`setup`, `show`, `status`, `doctor`, `verify-image` and more) plus `version --json`, `info --json` and `manifest.json`. See [The hiddenforge CLI](The-hiddenforge-CLI). |
+| CLI | None. `docker run <image> version --json` just starts Tor. | 14 subcommands (`setup`, `show`, `status`, `doctor`, `verify-image`, `version --json`, `info --json` and more), plus `manifest.json`. See [The hiddenforge CLI](The-hiddenforge-CLI). |
 | Seccomp | Both compose files set `seccomp=unconfined`, on the belief that Tor's sandbox needed it. | Removed. The engine's default profile applies, stacked under Tor's own `Sandbox 1`. `doctor` fails a container that still sets it. |
 | `ulimits.nproc` | Set. | Removed. It is counted per host uid, so on a busy host Tor could not start at all. `pids_limit: 256` is the cap. |
 | DNS | Not set on the tor service. | `dns: 127.0.0.1`. A backend name the engine cannot answer never reaches your host's resolver. |

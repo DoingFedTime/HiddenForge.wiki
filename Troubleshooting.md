@@ -37,7 +37,7 @@ Tor is working; the problem is between Tor and your backend.
   be the port it listens on.
 - **Did the backend just get recreated?** HiddenForge re-checks the backend's
   address every 30 seconds and restarts itself to follow a backend that moved
-  to a new IP, so this heals within about a minute. It needs the restart policy
+  to a new IP, so this heals within about a minute (the address then answers again after the usual restart time). It needs the restart policy
   the shipped files set (`restart: unless-stopped` for Docker, `always` for Podman).
 
 ## One of my services is missing

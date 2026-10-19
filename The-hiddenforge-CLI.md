@@ -101,7 +101,7 @@ How the dispatch behaves:
 - `doctor` inside the image always adds `--keys-only`. There is no engine socket in the container, so it checks on-disk key hygiene only. The full hardening audit needs the host CLI.
 - `vanity` runs the vendored generator (`vanity.py`) directly, so inside the image its output flag is `--out` (default: the key mount), not the host CLI's `--keys`; `--prefix`, `--name`, `--threads`, `--bench`, `--seconds` and `--force` are the same.
 - The image sets `HIDDENFORGE_KEYS_DIR=/var/lib/tor/hidden_service`, so the key-volume default points at the mount.
-- `age` and `gpg` are not in the image. `backup` and `encrypt-key` need them, so run those on the host.
+- `age` and `gpg` are not in the image. `backup`, `restore`, `encrypt-key` and `decrypt-key` need them, so run those on the host.
 
 ## Environment variables
 
@@ -117,7 +117,7 @@ How the dispatch behaves:
 
 Two behaviours are new in 2.1.0 and affect how your deployment is judged.
 
-**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only in the one shape systemd guarantees to restart: the unit's main process is the container's `conmon`, with `RemainAfterExit=no`. Then the unit ends when the container ends, and `Restart=always` brings it back. Anything else fails, with the fix: give the unit `PIDFile=` and run `podman run --conmon-pidfile <same path> -d ...`, or use a quadlet unit. A unit that starts the container and then idles, or a label naming some other unit, fails.
+**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only in the one shape systemd guarantees to restart: the unit's main process is the container's `conmon`, with `RemainAfterExit=no` and the default `ExitType=main`. Then the unit ends when the container ends, and `Restart=always` brings it back. Anything else fails, with the fix: make it a `Type=forking` unit with `PIDFile=` and run `podman run --conmon-pidfile <same path> -d ...`, or use a quadlet unit. A unit that starts the container and then idles, or a label naming some other unit, fails.
 
 | Check | Pass condition | Severity |
 |---|---|---|

@@ -1,6 +1,6 @@
 # The Security Model
 
-This page is the version: what HiddenForge protects, how, and where the protection stops. If you're relying on this for something that matters, read the limits at the bottom as carefully as the features at the top.
+This page covers what HiddenForge protects, how, and where the protection stops. If you're relying on this for something that matters, read the limits at the bottom as carefully as the features at the top.
 
 ## What it's protecting against
 
@@ -41,7 +41,7 @@ Every Tor circuit starts at a small set of **guard relays**. An attacker who can
 
 ## The limits (read these)
 
-Being about what this does *not* do is part of the security model.
+Being clear about what this does *not* do is part of the security model.
 
 - **Guard protection is L2-level, not full L2+L3.** Vanguards has a third module that pins the deeper guard layers, but it needs a Tor command that Tor's sandbox blocks, so HiddenForge leaves it off and relies on Tor's built-in vanguards-lite for that layer. Vanguards-lite is aimed at shorter-lived services and doesn't save its guard choices to disk, so the deeper topology resets when Tor restarts. **If you run a long-lived, high-risk service that needs full L2+L3 guard protection, the right answer is to run the full Vanguards addon with Tor's sandbox turned off, on a dedicated hardened host.** That's a deliberate tradeoff HiddenForge does not make for you.
 - **Vanguards can be absent for a while.** If it crashes, it is restarted; if it keeps crashing, it is paused for ten minutes and then tried again, never given up on. Meanwhile your service keeps running on vanguards-lite alone. That's degraded protection, not none, and the container reports itself not ready for as long as it lasts.

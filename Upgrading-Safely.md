@@ -38,7 +38,7 @@ On every start, HiddenForge creates the service folder only if it's missing and 
 
 ## Upgrading your backend
 
-You don't need to touch the tor container when you upgrade or recreate your **backend**. Tor itself only accepts IP addresses, so HiddenForge looks the backend's name up at startup, then re-checks it every 30 seconds. When the backend comes back on a different internal IP, HiddenForge restarts itself to follow it, typically within a minute; your `.onion` doesn't change. The same happens if the backend was not up yet when HiddenForge started, as after a host reboot. This relies on the restart policy the shipped compose files set (`restart: unless-stopped` for Docker, `always` for Podman); keep it.
+You don't need to touch the tor container when you upgrade or recreate your **backend**. Tor itself only accepts IP addresses, so HiddenForge looks the backend's name up at startup, then re-checks it every 30 seconds. When the backend comes back on a different internal IP, HiddenForge restarts itself to follow it, typically within a minute, and the address answers again after the usual restart time; your `.onion` doesn't change. The same happens if the backend was not up yet when HiddenForge started, as after a host reboot. This relies on the restart policy the shipped compose files set (`restart: unless-stopped` for Docker, `always` for Podman); keep it.
 
 ## Rolling back
 

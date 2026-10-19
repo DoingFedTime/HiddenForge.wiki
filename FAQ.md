@@ -37,10 +37,10 @@ No. 2.0.4's compose files set it, and 2.1.0 removed it. The runtime's default pr
 Your service still works on Tor's built-in vanguards-lite protection. It's degraded, not down, and HiddenForge keeps retrying it. `hiddenforge status` reports it as not ready until the addon is back.
 
 **Is this good enough for a high-risk, long-lived service?**
-It's a strong default, but there's an limit around deep guard protection for long-lived services. Read the "limits" section of [The Security Model](Security-Model) before betting something serious on it.
+It's a strong default, but there's a limit around deep guard protection for long-lived services. Read the "limits" section of [The Security Model](Security-Model) before betting something serious on it.
 
 **How do I know the image is really yours and not tampered with?**
-Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
+Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key; for 2.1.0 only the ML-DSA half is published so far, see [What Changed in 2.1.0](What-Changed-in-2.1.0)) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
 
 **Where does it get published?**
 The maintainer's own registry at `sambent.dev/sam/hiddenforge`, and Docker Hub at `doingfedtime/hiddenforge`. Both serve the identical digest.
