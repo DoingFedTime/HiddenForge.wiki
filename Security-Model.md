@@ -12,7 +12,7 @@ The core promise is **network-layer location privacy**: nobody who watches the c
 Your app runs on an internal-only network. It has no route to the internet and publishes no ports, so it can't be scanned or connected to from outside. The only thing that can reach it is Tor, running alongside it. Even if someone knew your app existed, they'd have nowhere to knock.
 
 ### Tor runs unprivileged and sandboxed
-The container starts as root only long enough to write the config and fix permissions, then drops to an unprivileged `tor` user. Tor's own **seccomp sandbox** (`Sandbox 1`) filters the system calls it's allowed to make, so a Tor exploit has far less room to move. It stacks on top of the container runtime's default seccomp profile, which stays on: the kernel applies both filters and the stricter answer wins, measured working on Docker and on rootless Podman. (Older versions of this page said the runtime's profile had to be turned off. That was wrong; do not add `seccomp=unconfined`.)
+The container starts as root only long enough to write the config and fix permissions, then drops to an unprivileged `tor` user. Tor's own **seccomp sandbox** (`Sandbox 1`) filters the system calls it's allowed to make, so a Tor exploit has far less room to move. It stacks on top of the container runtime's default seccomp profile, which stays on: the kernel applies both filters and the stricter answer wins, measured working on Docker and on rootless Podman. Do not add `seccomp=unconfined`; 2.0.4's compose files set it, and 2.1.0 removed it.
 
 ### The container is locked down
 - **Read-only filesystem.** The container can't write anywhere except a few small in-memory scratch areas, and those are marked no-execute, no-setuid, no-device.

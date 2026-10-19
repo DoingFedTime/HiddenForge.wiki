@@ -2,7 +2,7 @@
 
 Your `.onion` address is a private key on disk. Keep the key and you keep the address forever. Lose it and the address is gone permanently, with no recovery, no reset, and no support ticket that can bring it back. This page is short because the rule is simple, but it's the most important operational thing here.
 
-## What the address actually is
+## What the address is
 
 When you started HiddenForge, it created a folder for your service inside the directory you mounted (in the Quickstart, that's `./tor-keys`). Inside it:
 

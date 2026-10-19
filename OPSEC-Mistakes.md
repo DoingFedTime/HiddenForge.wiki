@@ -1,6 +1,6 @@
 # OPSEC: Mistakes That Deanonymize You
 
-HiddenForge protects the network path to your server. It cannot protect you from mistakes you make everywhere else. The failures below are the ones that actually deanonymize onion services, and every one of them is on the operator, not the tool. Read this before you put anything real online.
+HiddenForge protects the network path to your server. It cannot protect you from mistakes you make everywhere else. The failures below are the ones that deanonymize onion services, and every one of them is on the operator, not the tool. Read this before you put anything real online.
 
 ## Exposing the backend
 

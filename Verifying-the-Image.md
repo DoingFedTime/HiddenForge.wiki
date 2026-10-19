@@ -15,7 +15,7 @@ docker pull doingfedtime/hiddenforge:2.1.0      # Docker Hub
 
 Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
 
-The digest, not the tag, is what the signatures are over. Check which digest you actually received:
+The digest, not the tag, is what the signatures are over. Check which digest you received:
 
 ```bash
 skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.0 | sha256sum

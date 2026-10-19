@@ -51,6 +51,7 @@ A typical first run:
 ```bash
 hiddenforge setup --backend web:80 --name myapp --out ./deploy
 docker compose -f compose.yml -f ./deploy/compose.service.yml up -d
+# rootless Podman: run Docker Compose against the Podman socket (see Rootless Podman)
 hiddenforge show --keys ./tor-keys --name myapp --json
 ```
 
@@ -64,7 +65,7 @@ With `--json`, stdout carries exactly one JSON document and nothing else. Any na
 | Always present | `ok` (true only when the exit code is 0) and `exit_code`, on every command except `info`. |
 | Nulls kept | A field with no value is `null`, not omitted. A script polling for an address can tell "no address yet" (`onion: null`) from "field missing". |
 | Errors | A failure puts the reason in an `error` field and still exits non-zero. |
-| No prompts off a TTY | A command that would prompt exits 130 with an "aborted at prompt (no TTY)" error instead of hanging. |
+| No hanging off a TTY | `setup` exits 130 with "aborted at prompt (no TTY)" instead of waiting for an answer. `backup`, `restore`, `encrypt-key` and `decrypt-key` exit 2 off a terminal unless given `--passphrase-file`. |
 
 To poll, call `hiddenforge status --json` and publish nothing until `ready` is true. Then read the address with `hiddenforge show --json`. This is the pattern `manifest.json` documents.
 
@@ -76,7 +77,7 @@ To poll, call `hiddenforge status --json` and publish nothing until `ready` is t
 | 1 | Refused or failed (see stderr, or the `error` field with `--json`) |
 | 2 | Usage, validation or environment error |
 | 3 | A key appeared at the output path while a `vanity` search was running |
-| 4 | Not ready yet (`status`: the hidden service is not published; `show`: no address published yet) |
+| 4 | Not ready yet (`status`: not ready for any reason, which `reason` names; `show`: no address published yet) |
 | 130 | Aborted at a prompt |
 
 `doctor` exits 1 when any check fails and 0 otherwise. Warnings do not change the exit code.
@@ -98,7 +99,7 @@ How the dispatch behaves:
 
 - `show` and `doctor` run as the `tor` user through `su-exec`, because they read the 0700 tor-owned key directories, which root cannot traverse under rootless Podman. The other commands run as root so they can write into a host-owned key mount.
 - `doctor` inside the image always adds `--keys-only`. There is no engine socket in the container, so it checks on-disk key hygiene only. The full hardening audit needs the host CLI.
-- `vanity` runs the vendored generator (`vanity.py`) directly.
+- `vanity` runs the vendored generator (`vanity.py`) directly, so inside the image its output flag is `--out` (default: the key mount), not the host CLI's `--keys`; `--prefix`, `--name`, `--threads`, `--bench`, `--seconds` and `--force` are the same.
 - The image sets `HIDDENFORGE_KEYS_DIR=/var/lib/tor/hidden_service`, so the key-volume default points at the mount.
 - `age` and `gpg` are not in the image. `backup` and `encrypt-key` need them, so run those on the host.
 
@@ -116,7 +117,7 @@ How the dispatch behaves:
 
 Two behaviours are new in 2.1.0 and affect how your deployment is judged.
 
-**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only after confirming the unit really runs this container: the container's `conmon` process must be inside the unit's cgroup. A label naming some other unit counts for nothing.
+**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only after confirming that the unit stops when the container does, so that its `Restart=` can bring the container back: the unit's main process must be the container's `conmon`, or, when systemd has no main process for it, everything in the unit must be `conmon` or Podman's rootless network helper. A unit that starts the container and then idles never restarts it, and fails; so does a label naming some other unit.
 
 | Check | Pass condition | Severity |
 |---|---|---|

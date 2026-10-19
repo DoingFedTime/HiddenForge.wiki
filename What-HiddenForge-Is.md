@@ -10,7 +10,7 @@ Normally, putting a site on Tor means installing Tor on your server, hand-writin
 
 HiddenForge does that setup for you and gets the hardening right by default. You give it your app and a port. It gives you an address.
 
-## What you actually get
+## What you get
 
 - A **version 3 `.onion` address** for your service, generated on first run and kept for as long as you keep its key file.
 - Your **backend stays private**. It sits on an internal network with no route to the internet and no published ports. Only Tor, running in the same setup, can reach it.

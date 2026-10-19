@@ -13,7 +13,7 @@ Both. There's a compose file for each. Rootless Podman needs slightly different 
 A few minutes on first boot. Tor has to bootstrap fully and publish the service. The container reports "healthy" only when it's genuinely reachable, so wait for that.
 
 **Can I choose my `.onion` address?**
-Yes, optionally. The image ships a vanity-prefix generator (`hiddenforge vanity`, or run the image with `vanity`); generate the key offline and put it in your key folder before first start. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
+Yes, optionally. The image ships a vanity-prefix generator (`hiddenforge vanity --keys DIR`, or run the image with `vanity --out DIR`); generate the key offline and put it in your key folder before first start. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
 
 **Will upgrading change my address?**
 No, as long as you keep your key folder. Upgrades never touch existing keys. See [Upgrading Safely](Upgrading-Safely).
@@ -31,7 +31,7 @@ Yes, that's the core purpose. Visitors reach you through Tor's rendezvous mechan
 No. It's configured to never relay or exit other people's traffic.
 
 **Should I turn off Docker's seccomp (`seccomp=unconfined`)?**
-No. Older docs said so; that was wrong. The runtime's default profile and Tor's own sandbox stack, and the shipped compose files keep both. See [The Security Model](Security-Model).
+No. 2.0.4's compose files set it, and 2.1.0 removed it. The runtime's default profile and Tor's own sandbox stack, and the shipped compose files keep both. See [The Security Model](Security-Model).
 
 **What if Vanguards doesn't start?**
 Your service still works on Tor's built-in vanguards-lite protection. It's degraded, not down, and HiddenForge keeps retrying it. `hiddenforge status` reports it as not ready until the addon is back.

@@ -18,7 +18,7 @@ The full record is in the [CHANGELOG](https://sambent.dev/sam/HiddenForge/src/br
 | Readiness | No `ready` signal: the healthcheck checked only that Tor had bootstrapped and built a circuit. | `ready` waits until this Tor has uploaded the descriptor, so a client can connect the moment it is reported. A container with no service configured is never ready. |
 | Vanguards | After repeated quick crashes it was disabled for the life of the container. | Paused for 10 minutes, then retried with a fresh budget. |
 | Key-volume checks | No such checks. | A symlinked service directory stops the container with an error naming the path. A key file with more than one hard link is not taken over (a warning names it), so remove the extra links. |
-| Pinned packages | `tor` 0.4.9.11, `python3` 3.12.14. `openssl` and `zlib` came from the base image. | `tor` 0.4.9.14, `python3` 3.12.15, `openssl` 3.5.9 and `zlib` 1.3.2-r1, both pinned explicitly. `setuptools` 84.0.0. |
+| Pinned packages | `tor` 0.4.9.11, `python3` 3.12.14. `openssl` and `zlib` came from the base image. | `tor` 0.4.9.14, `python3` 3.12.15, `openssl` 3.5.9 and `zlib` 1.3.2-r1, both pinned explicitly. (`setuptools` 84.0.0 is used to build the Vanguards environment and is removed from the image.) |
 | Image | Multi-platform index; only the amd64 manifest was reproduced. | Two-platform (amd64 and arm64) image whose index digest two independent clean-checkout builds reproduced. See [Reproducing the Build](Reproducing-the-Build). |
 
 ## What to change in your compose file

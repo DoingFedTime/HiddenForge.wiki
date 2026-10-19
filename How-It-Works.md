@@ -1,6 +1,6 @@
 # How It Works
 
-This page explains what HiddenForge actually does, from the moment the container starts to a live `.onion` address. You don't need to know any of this to use it, but if you're going to trust it, you should be able to see inside it.
+This page explains what HiddenForge does, from the moment the container starts to a live `.onion` address. You don't need to know any of this to use it, but if you're going to trust it, you should be able to see inside it.
 
 ## First, what an onion service is
 
@@ -33,7 +33,7 @@ The container's entrypoint runs as root just long enough to set things up, then 
 
 ## How your address survives restarts
 
-Your `.onion` address is a key file on disk, kept in the folder you mounted at `/var/lib/tor/hidden_service`. On every start, HiddenForge creates that folder only if it's missing and never touches an existing key. So restarting the container, or upgrading to a new image, keeps the same address, as long as you keep that folder. Lose the folder and the address is gone permanently. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
+Your `.onion` address is a key file on disk, kept in the folder you mounted at `/var/lib/tor/hidden_service`. On every start, HiddenForge creates that folder only if it's missing, and never regenerates or overwrites an existing key; it only makes sure the folder and key belong to the `tor` user with private permissions. So restarting the container, or upgrading to a new image, keeps the same address, as long as you keep that folder. Lose the folder and the address is gone permanently. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
 
 ## How "healthy" is decided
 
@@ -41,7 +41,7 @@ Docker's health check doesn't just ask "is Tor running?" A running-but-stuck Tor
 
 - at least one onion service is configured;
 - Tor has bootstrapped to 100% and built a circuit;
-- every service has an address **and** established introduction points, the relays clients actually use to reach it (a service without them is unreachable, whatever its address file says);
+- every service has an address **and** established introduction points, the relays clients use to reach it (a service without them is unreachable, whatever its address file says);
 - Tor has uploaded each service's descriptor to the network (clients find a service through it; without the upload a client cannot reach it, even with introduction points up);
 - the Vanguards addon is running.
 

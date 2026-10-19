@@ -15,10 +15,10 @@ cd hiddenforge
 curl -O https://sambent.dev/sam/HiddenForge/raw/branch/master/docker-compose.yml
 ```
 
-Use that file rather than writing your own. Every hardening setting in it
-(dropped capabilities, read-only filesystem, no swap, process limit, logging
-off, the healthcheck) is measured by the project's end-to-end tests, and a
-hand-copied version drifts. On rootless Podman, use `podman-compose.yml` from
+Use that file rather than writing your own: its hardening settings (dropped
+capabilities, read-only filesystem, no swap, process limit, logging off, the
+healthcheck) are checked by `hiddenforge doctor` against the running container,
+and a hand-copied version drifts. On rootless Podman, use `podman-compose.yml` from
 the same place instead, and follow [Rootless Podman](Rootless-Podman): it needs
 two settings to survive a reboot and reads the address differently.
 
@@ -41,7 +41,7 @@ Read it left to right as **`onion_port : backend_name : backend_port`**:
 
 - `80` is the port people connect to on your `.onion` (80 is normal for a website).
 - `web` is the name of your backend service in this compose file. HiddenForge looks it up on the internal network and finds its address for you.
-- `80` is the port your backend actually listens on.
+- `80` is the port your backend listens on.
 
 The prefix (`MYAPP`) becomes your service's folder name, lowercased with underscores turned into hyphens. So `MYAPP` becomes a service called `myapp`. Rename it to anything (letters, digits, `_` and `-`), for example `MYSITE`; the rest of this page uses `mysite`.
 

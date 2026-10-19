@@ -34,7 +34,7 @@ Tor is working; the problem is between Tor and your backend.
   the tor container. If it's on a different network, Tor can't reach it.
 - **Do the name and port match?** In `80:web:80`, the middle part must be the
   exact service name of your backend in the compose file, and the last part must
-  be the port it actually listens on.
+  be the port it listens on.
 - **Did the backend just get recreated?** HiddenForge re-checks the backend's
   address every 30 seconds and restarts itself to follow a backend that moved
   to a new IP, so this heals within about a minute. It needs the restart policy
@@ -57,9 +57,10 @@ services still come up. `hiddenforge status --json` lists every skipped entry in
   spelled the same as in the compose file, and that it is on `tor-internal`.
 
 For the others, fix the offending variable and recreate the container. `ready`
-means at least one service is reachable, so with several services also check
-that `dropped_mappings` in `hiddenforge status --json` is empty; with none
-configured at all, the container is reported unhealthy.
+means every service Tor is configured with is reachable, and a dropped mapping
+is not configured, so the container can be `ready` with one service missing:
+also check that `dropped_mappings` in `hiddenforge status --json` is empty.
+With none configured at all, the container is reported unhealthy.
 
 ## The container won't stay running
 
@@ -69,9 +70,9 @@ symlink or a file, a directory whose permissions cannot be corrected, or a Tor
 that refused its configuration. Enable logging as above to read the one line
 that explains it.
 
-Two known causes are handled for you now: a service directory you created
-yourself is set to the private mode Tor requires, and under rootless Podman a
-restart no longer fails on the directory a previous start prepared.
+Two causes that used to stop Tor are handled at startup: a service directory
+you created yourself is set to the private mode Tor requires, and under rootless
+Podman a restart does not fail on the directory a previous start prepared.
 
 ## Vanguards isn't running
 
@@ -87,9 +88,9 @@ is on the `tor-external` network (the non-internal one). Your **backend** must
 not be on that network; only Tor. Otherwise, check for a host firewall blocking
 outbound connections.
 
-Do **not** add `seccomp=unconfined`. Earlier documentation claimed Tor's sandbox
-needed it; that was wrong. The runtime's default seccomp profile and Tor's own
-sandbox stack correctly (measured on Docker and on rootless Podman), and running
+Do **not** add `seccomp=unconfined` (2.0.4's compose files set it; 2.1.0's do
+not). Tor's sandbox does not need it: the runtime's default seccomp profile and
+Tor's own sandbox stack correctly (measured on Docker and on rootless Podman), and running
 unconfined only removes the filter from everything that isn't Tor.
 
 ## It didn't come back after a reboot (Podman)

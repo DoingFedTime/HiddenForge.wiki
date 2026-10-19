@@ -30,7 +30,7 @@ DIGEST_2_1_0
 If your output matches, you have reproduced the release. Then confirm that this is also the digest the registry serves:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.0 | sha256sum
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.0 | sha256sum   # bare hex: compare without the sha256: prefix
 ```
 
 ## Which digest gets compared
@@ -81,7 +81,7 @@ These guards exist so the next pruned pin is found early:
 |---|---|
 | `scripts/check_pins.py` | Reads the Alpine index and checks every `apk add` pin in the Dockerfile. A pin whose exact version is gone exits 2. A newer version available is reported with exit 0, because a bump is a reviewed decision. If the index cannot be fetched it exits 3, never a false pass. |
 | CI `pin-freshness` job | Runs `check_pins.py` on a schedule or on dispatch, so the next pruned pin is found before a build needs it. |
-| CI `reproducibility` job | Builds the same tree twice under the documented flags and fails if the index digests differ. It runs on every `v*` tag too. |
+| CI `reproducibility` job | Builds the same tree twice for `linux/amd64` and fails if the index digests differ. It runs on every `v*` tag too. The two-platform digest is reproduced by hand before a release is signed. |
 
 Run the pin check yourself:
 
