@@ -117,11 +117,11 @@ How the dispatch behaves:
 
 Two behaviours are new in 2.1.0 and affect how your deployment is judged.
 
-**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only in the one shape systemd guarantees to restart: the unit's main process is the container's `conmon`, with `RemainAfterExit=no` and the default `ExitType=main`. Then the unit ends when the container ends, and `Restart=always` brings it back. Anything else fails, with the fix: make it a `Type=forking` unit with `PIDFile=` and run `podman run --conmon-pidfile <same path> -d ...`, or use a quadlet unit. A unit that starts the container and then idles, or a label naming some other unit, fails.
+**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead. Whether a unit really brings the container back depends on details doctor cannot read with confidence (its `ExecStart` must use `podman run --replace`, and `RestartPreventExitStatus=`, the start limits and `RestartSec=` must not stop it), so a unit in the right shape is reported as a **warning** naming what to verify: the unit's main process is the container's `conmon` (with `RemainAfterExit=no` and the default `ExitType=main`) and it has `Restart=always`. Verify it once by killing the container (`podman kill <name>`) and watching the unit start it again. A unit in any other shape fails, with the fix: a `Type=forking` unit with `PIDFile=` and `podman run --replace --conmon-pidfile <same path> -d ...`, or a quadlet unit.
 
 | Check | Pass condition | Severity |
 |---|---|---|
-| Unit restarts the container | The unit has `Restart=always` | fail |
+| Unit restarts the container | Right shape and `Restart=always`: warning (verify by killing the container once); anything else: fail | warn / fail |
 | Container returns after a reboot | The unit's file state is `enabled` (a generated quadlet unit is reported as such: it starts at boot only if its `[Install]` section says so) | warn |
 | User services run without a login session | linger is on (checked when the engine is Podman) | warn |
 
