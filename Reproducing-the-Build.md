@@ -79,7 +79,7 @@ These guards exist so the next pruned pin is found early:
 
 | Guard | What it does |
 |---|---|
-| `scripts/check_pins.py` | Reads the Alpine index and checks every `apk add` pin in the Dockerfile. A pin whose exact version is gone exits 2. A newer version available is reported with exit 0, because a bump is a reviewed decision. If the index cannot be fetched it exits 3, never a false pass. |
+| `scripts/check_pins.py` | Reads the Alpine index and checks every `apk add` pin in the Dockerfile. Exit 2 means a pinned version is gone (the build will fail). A newer version available is reported with exit 0, because a bump is a reviewed decision. Exit 3 means the check could not be made (the index could not be fetched, was empty or unreadable, or the arguments were bad), never a false pass. |
 | CI `pin-freshness` job | Runs `check_pins.py` on a schedule or on dispatch, so the next pruned pin is found before a build needs it. |
 | CI `reproducibility` job | Builds the same tree twice for `linux/amd64` and fails if the index digests differ. It runs on every `v*` tag too. The two-platform digest is reproduced by hand before a release is signed. |
 

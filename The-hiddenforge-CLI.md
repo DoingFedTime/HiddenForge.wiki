@@ -77,7 +77,7 @@ To poll, call `hiddenforge status --json` and publish nothing until `ready` is t
 | 1 | Refused or failed (see stderr, or the `error` field with `--json`) |
 | 2 | Usage, validation or environment error |
 | 3 | A key appeared at the output path while a `vanity` search was running |
-| 4 | Not ready yet (`status`: not ready for any reason, which `reason` names; `show`: no address published yet) |
+| 4 | Not ready yet (`status`: the container exists but is not ready, and `reason` names why; `show`: no address published yet) |
 | 130 | Aborted at a prompt |
 
 `doctor` exits 1 when any check fails and 0 otherwise; `doctor` and `status` exit 2 if the container is not found. Warnings do not change the exit code.
@@ -115,7 +115,7 @@ How the dispatch behaves:
 
 `doctor` reads the container's real state (its cgroup and capability set where it can) instead of trusting the compose file. Its checks cover capabilities, `no-new-privileges`, the read-only root, the seccomp profile (a container that still sets `seccomp=unconfined` fails), the process cap, swap, published ports, the log driver, DNS, the generated torrc and key-file modes. See [Security Model](Security-Model) for why each setting exists.
 
-Two behaviours are new in 2.1.0 and affect how your deployment is judged.
+Two behaviours affect how your deployment is judged.
 
 **Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead. Whether a unit really brings the container back depends on details doctor cannot read with confidence (its `ExecStart` must use `podman run --replace`, and `RestartPreventExitStatus=`, the start limits and `RestartSec=` must not stop it), so a unit in the right shape is reported as a **warning** naming what to verify: the unit's main process is the container's `conmon` (with `RemainAfterExit=no` and the default `ExitType=main`) and it has `Restart=always`. Verify it once by killing the container (`podman kill <name>`) and watching the unit start it again. A unit in any other shape fails, with the fix: a `Type=forking` unit with `PIDFile=` and `podman run --replace --conmon-pidfile <same path> -d ...`, or a quadlet unit.
 
