@@ -13,7 +13,7 @@ It ships with the safety settings already turned on: the guard-protection addon 
 
 ## Going deeper
 
-- **[The Security Model](Security-Model)**: what protects you, and the honest limits.
+- **[The Security Model](Security-Model)**: what protects you, and the limits.
 - **[Verifying the Image](Verifying-the-Image)**: check the image is really ours before you run it.
 - **[Reproducing the Build](Reproducing-the-Build)**: build it yourself and get the same digest.
 - **[The hiddenforge CLI](The-hiddenforge-CLI)**: setup, status, doctor, backups and the machine contract.

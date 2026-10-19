@@ -20,7 +20,7 @@ recreate the container, and put it back afterwards.
 100%, build circuits, and establish introduction points before the address is
 published, and fetching the network's relay descriptors can take several
 minutes on a slow link. `hiddenforge status --json` says what it is waiting for
-(for example `bootstrap not at 100%`). Give it five minutes before worrying.
+(for example `bootstrap not at 100%`). Give it about six minutes before worrying.
 
 "Healthy" means more than "running": bootstrapped, a circuit built, introduction
 points established and the descriptor uploaded for every service, and the

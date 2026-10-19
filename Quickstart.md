@@ -16,8 +16,7 @@ curl -O https://sambent.dev/sam/HiddenForge/raw/branch/master/docker-compose.yml
 ```
 
 Use that file rather than writing your own: its hardening settings (dropped
-capabilities, read-only filesystem, no swap, process limit, logging off, the
-healthcheck) are checked by `hiddenforge doctor` against the running container,
+capabilities, read-only filesystem, no swap, process limit, logging off) are checked by `hiddenforge doctor` against the running container,
 and a hand-copied version drifts. On rootless Podman, use `podman-compose.yml` from
 the same place instead, and follow [Rootless Podman](Rootless-Podman): it needs
 two settings to survive a reboot and reads the address differently.
@@ -51,7 +50,7 @@ The prefix (`MYAPP`) becomes your service's folder name, lowercased with undersc
 docker compose up -d
 ```
 
-The first start takes a few minutes. Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. Two to six minutes is normal on a first run, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is genuinely reachable, not just running. Later restarts take seconds.
+The first start takes a few minutes. Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. Two to six minutes is normal on a first run, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is reachable, not just running. Later restarts start Tor from scratch too (its state is not kept), so allow from tens of seconds to a few minutes.
 
 ## 4. Get your address
 

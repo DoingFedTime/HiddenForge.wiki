@@ -61,11 +61,11 @@ With `--json`, stdout carries exactly one JSON document and nothing else. Any na
 
 | Rule | Detail |
 |---|---|
-| One document | A single line of JSON, keys sorted. (`info --json` is the exception: it prints the manifest itself, indented, without `ok` or `exit_code`.) |
+| One document | One JSON document, keys sorted; usually a single line. `setup --json` indents it, and `info --json` prints the manifest itself, indented, without `ok` or `exit_code`. |
 | Always present | `ok` (true only when the exit code is 0) and `exit_code`, on every command except `info`. |
 | Nulls kept | A field with no value is `null`, not omitted. A script polling for an address can tell "no address yet" (`onion: null`) from "field missing". |
 | Errors | A failure puts the reason in an `error` field and still exits non-zero. |
-| No hanging off a TTY | `setup` exits 130 with "aborted at prompt (no TTY)" instead of waiting for an answer. `backup`, `restore`, `encrypt-key` and `decrypt-key` exit 2 off a terminal unless given `--passphrase-file`. |
+| No hanging off a TTY | Off a terminal nothing prompts: `setup` exits 2 if a required value such as `--backend` is missing, and `backup`, `restore`, `encrypt-key` and `decrypt-key` exit 2 unless given `--passphrase-file`. Exit 130 is only an interactive prompt answered with nothing, end of input, or Ctrl-C. |
 
 To poll, call `hiddenforge status --json` and publish nothing until `ready` is true. Then read the address with `hiddenforge show --json`. This is the pattern `manifest.json` documents.
 
@@ -80,7 +80,7 @@ To poll, call `hiddenforge status --json` and publish nothing until `ready` is t
 | 4 | Not ready yet (`status`: not ready for any reason, which `reason` names; `show`: no address published yet) |
 | 130 | Aborted at a prompt |
 
-`doctor` exits 1 when any check fails and 0 otherwise. Warnings do not change the exit code.
+`doctor` exits 1 when any check fails and 0 otherwise; `doctor` and `status` exit 2 if the container is not found. Warnings do not change the exit code.
 
 ## Which subcommands run inside the image
 
@@ -117,7 +117,7 @@ How the dispatch behaves:
 
 Two behaviours are new in 2.1.0 and affect how your deployment is judged.
 
-**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only after confirming that the unit stops when the container does, so that its `Restart=` can bring the container back: the unit's main process must be the container's `conmon`, or, when systemd has no main process for it, everything in the unit must be `conmon` or Podman's rootless network helper. A unit that starts the container and then idles never restarts it, and fails; so does a label naming some other unit.
+**Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead, but only in the one shape systemd guarantees to restart: the unit's main process is the container's `conmon`, with `RemainAfterExit=no`. Then the unit ends when the container ends, and `Restart=always` brings it back. Anything else fails, with the fix: give the unit `PIDFile=` and run `podman run --conmon-pidfile <same path> -d ...`, or use a quadlet unit. A unit that starts the container and then idles, or a label naming some other unit, fails.
 
 | Check | Pass condition | Severity |
 |---|---|---|

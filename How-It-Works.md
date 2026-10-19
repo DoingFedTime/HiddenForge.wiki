@@ -27,7 +27,7 @@ The container's entrypoint runs as root just long enough to set things up, then 
 7. **It supervises.** From then on it watches three things:
    - **Tor.** If Tor exits, the container exits, because Tor is the whole point, and the restart policy brings it back.
    - **Vanguards.** If it crashes it's restarted; if it keeps crashing it's paused for ten minutes and then tried again. It is never given up on for good.
-   - **Your backends' names.** Every 30 seconds it looks them up again. If a backend now answers at a different IP (it was recreated), or a name that didn't resolve at startup now does, and two lookups in a row agree, the container restarts so Tor gets the new address. A lookup that fails is never a reason to restart.
+   - **Your backends' names.** Every 30 seconds it looks them up again. If a backend now answers at a different IP (it was recreated), or a name that didn't resolve at startup now does, and two lookups in a row both confirm it (neither still includes the old address), the container restarts so Tor gets the new address. A lookup that fails is never a reason to restart.
 
 8. **It publishes your address.** Once Tor has established introduction points for a service and uploaded its descriptor, the address is written to `<name>.onion` next to the service folder, readable by your host user. It is not written earlier, so the file never names an address nobody can reach yet.
 
@@ -54,4 +54,4 @@ That's why "healthy" can take a few minutes on first boot, and why it means some
 - **The control socket** is a private Unix socket Tor exposes so Vanguards and the health check can talk to it. It's protected by file permissions, not a password, and only the `tor` user can reach it.
 - **Your backend** is your actual app, on an internal network with no way out to the internet and no way in from it.
 
-That's the whole machine. Nothing reaches your backend except Tor, nothing reaches Tor's control except the `tor` user, and nothing learns where any of it lives.
+That's the whole machine. Nothing on the internet reaches your backend except through Tor, nothing reaches Tor's control except the `tor` user, and nothing learns where any of it lives.

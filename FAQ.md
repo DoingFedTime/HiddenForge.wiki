@@ -10,7 +10,7 @@ No. Point it at your app with one environment variable and it handles the Tor si
 Both. There's a compose file for each. Rootless Podman needs slightly different capabilities, which the Podman compose file already sets. Two things are Podman-specific, and the README's Podman section walks through both: run it with Docker Compose on the Podman socket (the only way every resource limit is applied), and enable linger plus `podman-restart.service` once, or it won't come back after a reboot.
 
 **How long until my address is live?**
-A few minutes on first boot. Tor has to bootstrap fully and publish the service. The container reports "healthy" only when it's genuinely reachable, so wait for that.
+A few minutes on first boot. Tor has to bootstrap fully and publish the service. The container reports "healthy" only when it's reachable, so wait for that.
 
 **Can I choose my `.onion` address?**
 Yes, optionally. The image ships a vanity-prefix generator (`hiddenforge vanity --keys DIR`, or run the image with `vanity --out DIR`); generate the key offline and put it in your key folder before first start. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
@@ -37,7 +37,7 @@ No. 2.0.4's compose files set it, and 2.1.0 removed it. The runtime's default pr
 Your service still works on Tor's built-in vanguards-lite protection. It's degraded, not down, and HiddenForge keeps retrying it. `hiddenforge status` reports it as not ready until the addon is back.
 
 **Is this good enough for a high-risk, long-lived service?**
-It's a strong default, but there's an honest limit around deep guard protection for long-lived services. Read the "limits" section of [The Security Model](Security-Model) before betting something serious on it.
+It's a strong default, but there's an limit around deep guard protection for long-lived services. Read the "limits" section of [The Security Model](Security-Model) before betting something serious on it.
 
 **How do I know the image is really yours and not tampered with?**
 Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).

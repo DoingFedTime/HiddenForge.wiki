@@ -30,7 +30,7 @@ Your key folder is a mounted volume, so the new container starts with the same k
 docker compose exec tor cat /var/lib/tor/hidden_service/mysite/hostname
 ```
 
-5. **Wait until it reports ready**, then confirm the address loads in Tor Browser. A restart with existing Tor state usually takes seconds; `hiddenforge status --container tor --keys ./tor-keys` says when it is ready and, if not, why.
+5. **Wait until it reports ready**, then confirm the address loads in Tor Browser. Tor starts from scratch on every restart (its state is not kept), so allow from tens of seconds to a few minutes; `hiddenforge status --container tor --keys ./tor-keys` says when it is ready and, if not, why.
 
 ## Why your address survives
 
