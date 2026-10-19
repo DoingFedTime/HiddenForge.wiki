@@ -9,8 +9,8 @@ There are two independent things you can verify: that the image was **signed by 
 The image is published to two registries:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:2.0.4   # the maintainer's own registry
-docker pull doingfedtime/hiddenforge:2.0.4      # Docker Hub
+docker pull sambent.dev/sam/hiddenforge:2.1.0   # the maintainer's own registry
+docker pull doingfedtime/hiddenforge:2.1.0      # Docker Hub
 ```
 
 Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
@@ -18,9 +18,9 @@ Both serve the identical digest, and the signatures below verify either one. If 
 The digest, not the tag, is what the signatures are over. Check which digest you actually received:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.0.4 | sha256sum
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.0 | sha256sum
 # or
-docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.0.4 | head -3
+docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.1.0 | head -3
 ```
 
 It must equal the contents of `signatures/hiddenforge.digest` in the [code repository](https://sambent.dev/sam/HiddenForge).
@@ -38,7 +38,9 @@ git clone https://sambent.dev/sam/HiddenForge.git && cd HiddenForge
 scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:<version> --json
 ```
 
-It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if the post-quantum half cannot be checked, unless you explicitly pass `--allow-classical-only`.
+It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if either half of the signature cannot be checked, unless you accept that explicitly: `--allow-classical-only` when the post-quantum half is missing, `--allow-pq-only` when the hardware half is. Either way the result says `complete: false`. A signature that is present but wrong is never excused.
+
+> **2.1.0 is signed with ML-DSA-65 only, for now.** The hardware key was not available at release, so `hiddenforge.digest.sig` is not in `signatures/` yet. The hardware signature will be made over the same digest and added there, with no new image. Until then, verify 2.1.0 with `--allow-pq-only`, and use the ML-DSA check below.
 
 ### Check the keys first
 
@@ -71,7 +73,7 @@ It prints `Signature Verified Successfully`.
 
 ### Hardware key (YubiKey / SSH-FIDO2)
 
-This signature was made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk:
+This signature was made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk. (For 2.1.0 it is pending; see the note above.)
 
 ```bash
 ssh-keygen -Y verify \
@@ -92,36 +94,11 @@ Also from 2.0.4, the maintainer signs with a single per-identity key rather than
 
 ## 2. Reproduce the build yourself
 
-Signatures tell you *who* signed the image. A reproducible build tells you *what's in it*: that it was built from the public source and nothing was slipped in along the way.
+Signatures tell you *who* signed the image. A reproducible build tells you *what is in it*: that it was built from the public source and nothing was slipped in along the way. Build the release tag from a fresh clone and you get the same two-platform index digest as `signatures/hiddenforge.digest`.
 
-Build the same source commit twice, on any machine, and you get a **byte-for-byte identical image** with the same digest.
+The full procedure, the flags that make it work and the reasons a fresh clone is required are on [Reproducing the Build](Reproducing-the-Build).
 
-**Build from a fresh clone.** This is not a stylistic preference; see the warning below.
-
-```bash
-git clone https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
-git checkout v2.0.4
-
-export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v2.0.4)
-docker buildx build \
-  --platform linux/amd64,linux/arm64 \
-  --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH \
-  --provenance=false \
-  --output type=oci,dest=build.tar,rewrite-timestamp=true .
-
-tar -xOf build.tar index.json \
-  | python3 -c 'import json,sys;print(json.load(sys.stdin)["manifests"][0]["digest"])'
-```
-
-That digest must match `signatures/hiddenforge.digest`.
-
-### Two flags that are load-bearing
-
-**`--provenance=false`.** buildx attaches a SLSA provenance attestation containing wall-clock build timestamps, and that attestation is carried *inside the image index*, so leaving it enabled changes the index digest on every build, even when the images themselves are identical. The published digest could never be reproduced.
-
-**A fresh clone.** `rewrite-timestamp` *clamps* file modification times to `SOURCE_DATE_EPOCH` (`min(mtime, epoch)`); it does not set them all equal. In a fresh clone every file's mtime is the checkout time, which is newer than the commit time, so they all clamp to the same value and the build is deterministic. In a working tree where files were edited at different times, anything *older* than `SOURCE_DATE_EPOCH` keeps its own mtime and is baked into the layer verbatim, producing a digest that only that particular tree can generate. Releases are built from a pristine checkout for exactly this reason.
-
-> Reproducibility applies from **2.0.4** onward under this procedure. The signatures cover every published release.
+> Reproducibility applies from **2.0.4** onward. An old tag can stop rebuilding once Alpine prunes the exact package versions it pins (`v2.0.4` no longer builds for that reason); its signatures still verify.
 
 ## If a check fails
 
