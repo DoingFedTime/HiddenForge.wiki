@@ -10,7 +10,8 @@ export one), and an amd64 host needs arm64 emulation for the arm64 half:
 
 ```bash
 docker run --privileged --rm tonistiigi/binfmt --install arm64   # once per boot
-docker buildx create --name repro --driver docker-container --use
+docker buildx create --name repro --driver docker-container \
+  --driver-opt image=moby/buildkit:v0.30.0 --use   # the BuildKit the release used
 git clone https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
 git checkout v2.1.0
 docker buildx version   # record this; buildx behaviour here is version-sensitive
@@ -24,7 +25,7 @@ tar -xOf out.tar index.json | python3 -c 'import json,sys;print(json.load(sys.st
 The last line prints the digest to compare. The 2.1.0 index digest is:
 
 ```
-DIGEST_2_1_0
+sha256:183a5df347fcf0cb84136b1f1f79f5f8bd29ba6f236662e744e47d1ffc2d1190
 ```
 
 If your output matches, you have reproduced the release. Then confirm that this is also the digest the registry serves:
@@ -65,7 +66,7 @@ In a fresh clone, every file's mtime is the checkout time, which is newer than t
 
 ## What is verified, and what is not
 
-The reproduction above is run on an amd64 builder. The 2.0.4 documentation says only its amd64 manifest was reproduced and treats arm64 as unverified until it is reproduced on a builder that can run it. For the 2.1.0 tree, two clean two-platform builds gave the same index digest, and the arm64 image booted in a full-system arm64 VM under QEMU. It has not run on real ARM hardware.
+The reproduction above is run on an amd64 builder. The 2.0.4 documentation says only its amd64 manifest was reproduced and treats arm64 as unverified until it is reproduced on a builder that can run it. For 2.1.0, two clean two-platform builds of the `v2.1.0` tag, cloned from the public repository, gave the same index digest, and the arm64 image booted in a full-system arm64 VM under QEMU. It has not run on real ARM hardware.
 
 ## Old tags may no longer rebuild
 
