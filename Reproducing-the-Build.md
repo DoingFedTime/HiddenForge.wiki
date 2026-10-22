@@ -2,7 +2,7 @@
 
 HiddenForge builds bit-for-bit reproducibly. Given the same source commit, you can build the image yourself and get the same OCI index digest as the release. That digest is what the ML-DSA-65 and hardware signatures cover, so a match proves the published image came from the published source. For the signature checks themselves, see [Verifying the Image](Verifying-the-Image).
 
-## Reproduce 2.1.1
+## Reproduce 2.1.2
 
 Build from a **fresh clone**. This is not optional (reason below). A two-platform
 OCI build needs a `docker-container` builder (the default `docker` driver cannot
@@ -13,25 +13,25 @@ docker run --privileged --rm tonistiigi/binfmt --install arm64   # once per boot
 docker buildx create --name repro --driver docker-container \
   --driver-opt image=moby/buildkit:v0.30.0 --use   # the BuildKit the release used
 git clone https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
-git checkout v2.1.1
+git checkout v2.1.2
 docker buildx version   # record this; buildx behaviour here is version-sensitive
-export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v2.1.1)
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v2.1.2)
 docker buildx build --platform linux/amd64,linux/arm64 \
   --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH \
   --provenance=false --output type=oci,dest=out.tar,rewrite-timestamp=true .
 tar -xOf out.tar index.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["manifests"][0]["digest"])'
 ```
 
-The last line prints the digest to compare. The 2.1.1 index digest is:
+The last line prints the digest to compare. The 2.1.2 index digest is:
 
 ```
-sha256:889da0a9d21d7d3af87cba102e1c6ff5ea4b2618c46ea4cec26785a43ed89645
+sha256:cc6c215d0a85b94ff7724951b2d6176111f508030235733afbb40116a93c3f05
 ```
 
 If your output matches, you have reproduced the release. Then confirm that this is also the digest the registry serves:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.1 | sha256sum   # bare hex: compare without the sha256: prefix
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.2 | sha256sum   # bare hex: compare without the sha256: prefix
 ```
 
 ## Which digest gets compared
@@ -47,7 +47,7 @@ Compare the **OCI index digest** from `index.json` inside the archive (`manifest
 | `--output type=oci,...,rewrite-timestamp=true` | Clamps file timestamps to `SOURCE_DATE_EPOCH`. |
 | `--build-arg SOURCE_DATE_EPOCH=...` | The commit time. The build uses it for the one clock-derived field it cannot otherwise control (explained in the table further down). |
 
-Both `--provenance=false` and `rewrite-timestamp` behave differently across buildx releases. The 2.1.1 reproduction used buildx v0.19.3 with a `docker-container` builder running BuildKit v0.30.0. Record the versions you build with, because a digest mismatch you cannot attribute to a version is impossible to diagnose.
+Both `--provenance=false` and `rewrite-timestamp` behave differently across buildx releases. The 2.1.2 reproduction used buildx v0.19.3 with a `docker-container` builder running BuildKit v0.30.0. Record the versions you build with, because a digest mismatch you cannot attribute to a version is impossible to diagnose.
 
 ## Why a fresh clone is required
 
@@ -62,7 +62,7 @@ A fresh clone takes its file modes from the umask of whoever cloned it. Up to
 clone under umask 007 and one under 022 built different digests from the same
 commit, and 2.1.0 reproduces only under the umask it was released from. From
 2.1.1 every `COPY` states its mode with `--chmod`. Two two-platform builds of
-`v2.1.1`, cloned under umask 007 and under 022, gave byte-identical archives.
+`v2.1.2`, cloned under umask 007 and under 022, gave byte-identical archives.
 
 ## What the Dockerfile does to stay reproducible
 
@@ -75,7 +75,7 @@ commit, and 2.1.0 reproduces only under the umask it was released from. From
 
 ## What is verified, and what is not
 
-The reproduction above is run on an amd64 builder. The 2.0.4 documentation says only its amd64 manifest was reproduced and treats arm64 as unverified until it is reproduced on a builder that can run it. For 2.1.1, two clean two-platform builds of the `v2.1.1` tag, cloned from the public repository under two different umasks, gave the same index digest. The arm64 image (the same software as 2.1.0's) booted in a full-system arm64 VM under QEMU. It has not run on real ARM hardware.
+The reproduction above is run on an amd64 builder. The 2.0.4 documentation says only its amd64 manifest was reproduced and treats arm64 as unverified until it is reproduced on a builder that can run it. For 2.1.2, two clean two-platform builds of the `v2.1.2` tag, cloned from the public repository under two different umasks, gave the same index digest. The arm64 image (the same software as 2.1.0's) booted in a full-system arm64 VM under QEMU. It has not run on real ARM hardware.
 
 ## Old tags may no longer rebuild
 
