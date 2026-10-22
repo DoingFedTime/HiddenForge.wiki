@@ -1,6 +1,6 @@
 # The hiddenforge CLI
 
-`hiddenforge` is the operator tool that ships with 2.1.0. It writes a compose fragment for you, prints your `.onion`, reports whether the service is reachable, audits the running container's hardening, and handles key backups. The same file is also built into the image, so most of it runs with `docker run` too.
+`hiddenforge` is the operator tool that ships with 2.1.x. It writes a compose fragment for you, prints your `.onion`, reports whether the service is reachable, audits the running container's hardening, and handles key backups. The same file is also built into the image, so most of it runs with `docker run` too.
 
 ## Install
 

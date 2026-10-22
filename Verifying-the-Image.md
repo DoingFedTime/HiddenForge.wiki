@@ -9,8 +9,8 @@ There are two independent things you can verify: that the image was **signed by 
 The image is published to two registries:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:2.1.0   # the maintainer's own registry
-docker pull doingfedtime/hiddenforge:2.1.0      # Docker Hub
+docker pull sambent.dev/sam/hiddenforge:2.1.1   # the maintainer's own registry
+docker pull doingfedtime/hiddenforge:2.1.1      # Docker Hub
 ```
 
 Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
@@ -18,9 +18,9 @@ Both serve the identical digest, and the signatures below verify either one. If 
 The digest, not the tag, is what the signatures are over. Check which digest you received:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.0 | sha256sum
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.1 | sha256sum
 # or
-docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.1.0 | head -3
+docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.1.1 | head -3
 ```
 
 It must equal the contents of `signatures/hiddenforge.digest` in the [code repository](https://sambent.dev/sam/HiddenForge) (`sha256sum` prints the bare hex; the file has a `sha256:` prefix).
@@ -42,7 +42,7 @@ scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:<version> --json
 
 It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if either half of the signature cannot be checked, unless you accept that explicitly: `--allow-classical-only` when the post-quantum half is missing, `--allow-pq-only` when the hardware half is. Either way the result says `complete: false`. A signature that is present but wrong is never excused.
 
-> **2.1.0 is signed with ML-DSA-65 only, for now.** The hardware key was not available at release, so `hiddenforge.digest.sig` is not in `signatures/` yet. The hardware signature will be made over the same digest and added there, with no new image. Until then, verify 2.1.0 with `--allow-pq-only`, and use the ML-DSA check below.
+> **2.1.1 is signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for it, so verify with `--allow-pq-only` and use the ML-DSA check below.
 
 ### Check the keys first
 
@@ -75,7 +75,7 @@ It prints `Signature Verified Successfully`.
 
 ### Hardware key (YubiKey / SSH-FIDO2)
 
-This signature was made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk. (For 2.1.0 it is pending; see the note above.)
+This signature was made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk. (2.1.0 and 2.1.1 do not carry one; see the note above.)
 
 ```bash
 ssh-keygen -Y verify \
