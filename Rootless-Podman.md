@@ -57,7 +57,7 @@ $COMPOSE -p hiddenforge -f podman-compose.yml exec tor su-exec tor cat /var/lib/
 
 The Podman file drops `DAC_OVERRIDE`, so the root user that `exec` gives you cannot traverse the 0700 tor-owned data directory. Reading it as `tor` is the correct way. If you hit "Permission denied", do not add `DAC_OVERRIDE` back and do not loosen the key directory.
 
-The same drop has a second effect. Tor writes `hostname` as `tor` with mode 0600, so the root supervisor cannot read it either, and reading it is how the `<name>.onion` file lands in your key volume. Under Podman that file is never created. The key directory also belongs to a subuid inside the user namespace, so the host cannot read it directly. `hiddenforge show` says exactly that:
+The same drop has a second effect. Tor writes `hostname` as `tor` with mode 0600, so the root supervisor cannot read it either, and reading it is how the `<name>.onion` file lands in your key volume. With the shipped Podman file that file is never created. (A fragment from `hiddenforge setup --runtime podman` keeps all five capabilities, so with that fragment the file is created.) The key directory also belongs to a subuid inside the user namespace, so the host cannot read it directly. `hiddenforge show` says exactly that:
 
 ```console
 $ hiddenforge show --keys ./tor-keys --name myapp --json
@@ -66,7 +66,7 @@ $ hiddenforge show --keys ./tor-keys --name myapp --json
  "onion": null, ...}
 ```
 
-That is the trade working as intended, and the address is still served. `hiddenforge show --container tor` asks the container for it, as the tor user. Docker publishes `<name>.onion` normally, so `show` works from the host there.
+The address is still served. `hiddenforge show --container tor` asks the container for it, as the tor user. Docker publishes `<name>.onion` normally, so `show` works from the host there.
 
 ## Three capabilities, not five
 
