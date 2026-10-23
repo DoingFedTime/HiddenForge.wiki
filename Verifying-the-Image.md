@@ -42,7 +42,7 @@ scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:<version> --json
 
 It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if either half of the signature cannot be checked, unless you accept that explicitly: `--allow-classical-only` when the post-quantum half is missing, `--allow-pq-only` when the hardware half is. Either way the result says `complete: false`. A signature that is present but wrong is never excused.
 
-> **2.1.2 is signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for it, so verify with `--allow-pq-only` and use the ML-DSA check below.
+> **2.1.0, 2.1.1 and 2.1.2 are signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for them, so verify with `--allow-pq-only` and use the ML-DSA check below. A hardware signature may be added later over the same digest.
 
 ### Check the keys first
 
