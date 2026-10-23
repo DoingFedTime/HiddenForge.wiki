@@ -1,6 +1,6 @@
 # Backing Up Your Onion Address
 
-Your `.onion` address is a private key on disk. Keep the key and you keep the address forever. Lose it and the address is gone permanently, with no recovery, no reset, and no support ticket that can bring it back. This page is short because the rule is simple, but it's the most important operational thing here.
+Your `.onion` address is a private key on disk. Keep the key and you keep the address forever. Lose it and the address is gone for good. There is no recovery. Backing up the key is the most important operational rule in this wiki.
 
 ## What the address is
 

@@ -2,7 +2,7 @@
 
 This gets you a working `.onion` address pointing at a web app. The example uses Docker Compose and a plain nginx backend; swap in your own app once it works.
 
-You need Docker (or Podman) with the Compose plugin. Nothing else.
+You need Docker (or Podman) and the Compose plugin.
 
 ## 1. Create a folder and get the compose file
 
@@ -25,7 +25,7 @@ It defines two services: `tor` (HiddenForge) and `web`, a placeholder nginx
 backend that sits only on the internal network, reachable by Tor and not from
 the internet.
 
-> The image is published to both `sambent.dev/sam/hiddenforge` and Docker Hub (`doingfedtime/hiddenforge`). Both serve the identical digest; use whichever you prefer.
+> The image is published to both `sambent.dev/sam/hiddenforge` and Docker Hub (`doingfedtime/hiddenforge`). Both serve the same digest.
 
 ## 2. Understand the one line you edit
 

@@ -38,7 +38,7 @@ services:
 
 Remove the shipped `web` service if nothing uses it any more.
 
-This gives you two separate `.onion` addresses. Read the folder names to get each one:
+You now have two `.onion` addresses, one per service folder:
 
 ```bash
 docker compose exec tor cat /var/lib/tor/hidden_service/blog/hostname

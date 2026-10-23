@@ -92,7 +92,7 @@ Both sign the same image digest. Together they cover different kinds of risk: a 
 
 Releases up to **2.0.3** additionally carried a cosign signature. From 2.0.4 cosign is no longer used: it was the last part of the process that depended on external tooling, and the ML-DSA + hardware pair is the attestation. `cosign.pub` is kept in the repository so the older releases remain verifiable.
 
-Also from 2.0.4, the maintainer signs with a single per-identity key rather than a per-project one. `allowed-signers` retains **every** key that has ever signed a release, so earlier releases still verify. If you verified an earlier release, you are consciously accepting a new key, and that is worth noticing, because a signing key changing without explanation is exactly what a compromise looks like.
+Also from 2.0.4, the maintainer signs with a single per-identity key rather than a per-project one. `allowed-signers` retains **every** key that has ever signed a release, so earlier releases still verify. If you verified an earlier release, you are accepting a new key. Check why before you do: a signing key that changes without explanation is what a compromise looks like.
 
 ## 2. Reproduce the build yourself
 

@@ -16,7 +16,7 @@ HiddenForge does that setup for you and gets the hardening right by default. You
 - Your **backend stays private**. It sits on an internal network with no route to the internet and no published ports. Only Tor, running in the same setup, can reach it.
 - **Flood protection on by default**: proof-of-work defenses and intro-point rate limiting, the same mechanisms Tor added to keep busy onion sites reachable under attack.
 - **The Vanguards addon**, which defends against a class of attacks that try to discover the guard relays your service uses (a step toward finding the server).
-- A build you can **check and reproduce yourself** rather than trust blindly (see [Verifying the Image](Verifying-the-Image)).
+- A build you can **check and reproduce yourself** (see [Verifying the Image](Verifying-the-Image)).
 
 ## Who it's for
 

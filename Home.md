@@ -2,7 +2,7 @@
 
 HiddenForge runs a Tor onion service (a `.onion` site) inside a locked-down container, so the machine hosting your site never has to be exposed to the internet. You point it at your web app, it hands you a `.onion` address, and your visitors reach you over Tor.
 
-It ships with the safety settings already turned on: the guard-protection addon (Vanguards), Tor's built-in sandbox, proof-of-work flood defenses, a read-only filesystem, and dependencies pinned to exact versions, with hashes for the Python packages and the vanity generator's source. You don't have to be a Tor expert to run it safely, but this wiki explains what every piece does so you can trust it rather than take our word for it.
+It ships with the safety settings already turned on: the guard-protection addon (Vanguards), Tor's built-in sandbox, proof-of-work flood defenses, a read-only filesystem, and dependencies pinned to exact versions, with hashes for the Python packages and the vanity generator's source. You don't have to be a Tor expert to run it safely. This wiki explains what every piece does, so you can check each one yourself.
 
 ## Start here
 
