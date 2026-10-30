@@ -5,7 +5,7 @@
 - [What HiddenForge Is](What-HiddenForge-Is)
 - [Quickstart](Quickstart)
 - [How It Works](How-It-Works)
-- [What Changed in 2.1.1, 2.1.2 and 2.1.3](What-Changed-in-2.1.1-and-2.1.2)
+- [What Changed from 2.1.1 to 2.1.4](What-Changed-in-2.1.1-and-2.1.2)
 - [What Changed in 2.1.0](What-Changed-in-2.1.0)
 
 **Going deeper**
