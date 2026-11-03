@@ -9,8 +9,8 @@ There are two independent things you can verify: that the image was **signed by 
 The image is published to two registries:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:2.1.4   # the maintainer's own registry
-docker pull doingfedtime/hiddenforge:2.1.4      # Docker Hub
+docker pull sambent.dev/sam/hiddenforge:2.1.5   # the maintainer's own registry
+docker pull doingfedtime/hiddenforge:2.1.5      # Docker Hub
 ```
 
 Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
@@ -18,9 +18,9 @@ Both serve the identical digest, and the signatures below verify either one. If 
 The digest, not the tag, is what the signatures are over. Check which digest you received:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.4 | sha256sum
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.5 | sha256sum
 # or
-docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.1.4 | head -3
+docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.1.5 | head -3
 ```
 
 It must equal the contents of `signatures/hiddenforge.digest` in the [code repository](https://sambent.dev/sam/HiddenForge) (`sha256sum` prints the bare hex; the file has a `sha256:` prefix).
@@ -42,7 +42,7 @@ scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:<version> --json
 
 It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if either half of the signature cannot be checked, unless you accept that explicitly: `--allow-classical-only` when the post-quantum half is missing, `--allow-pq-only` when the hardware half is. Either way the result says `complete: false`. A signature that is present but wrong is never excused.
 
-> **2.1.0 to 2.1.4 are signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for them, so verify with `--allow-pq-only` and use the ML-DSA check below. A hardware signature may be added later over the same digest.
+> **2.1.0 to 2.1.5 are signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for them, so verify with `--allow-pq-only` and use the ML-DSA check below. A hardware signature may be added later over the same digest.
 
 ### Check the keys first
 

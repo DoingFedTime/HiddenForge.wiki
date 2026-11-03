@@ -40,7 +40,7 @@ Your service still works on Tor's built-in vanguards-lite protection. It's degra
 It's a strong default, but there's a limit around deep guard protection for long-lived services. Read the "limits" section of [The Security Model](Security-Model) before betting something serious on it.
 
 **How do I know the image is really yours and not tampered with?**
-Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key; 2.1.0 to 2.1.4 publish only the ML-DSA half) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
+Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key; 2.1.0 to 2.1.5 publish only the ML-DSA half) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
 
 **Where does it get published?**
 The maintainer's own registry at `sambent.dev/sam/hiddenforge`, and Docker Hub at `doingfedtime/hiddenforge`. Both serve the identical digest.

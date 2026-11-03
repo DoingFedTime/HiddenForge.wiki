@@ -37,4 +37,4 @@ The simplest route is to download the current `docker-compose.yml` (or `podman-c
 
 ## Signing status
 
-2.1.0 is signed with ML-DSA-65 only, as are 2.1.1 to 2.1.4. A hardware (SSH-FIDO2) signature over the same digest may be added later; it would not need a rebuild or a new image. `hiddenforge verify-image` verifies the ML-DSA half and refuses by default because the hardware half is missing; pass `--allow-pq-only` to accept the ML-DSA signature alone, and the result reports `complete: false`. See [Verifying the Image](Verifying-the-Image).
+2.1.0 is signed with ML-DSA-65 only, as are 2.1.1 to 2.1.5. A hardware (SSH-FIDO2) signature over the same digest may be added later; it would not need a rebuild or a new image. `hiddenforge verify-image` verifies the ML-DSA half and refuses by default because the hardware half is missing; pass `--allow-pq-only` to accept the ML-DSA signature alone, and the result reports `complete: false`. See [Verifying the Image](Verifying-the-Image).
