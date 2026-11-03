@@ -9,7 +9,7 @@ It ships with the safety settings already turned on: the guard-protection addon 
 - **[What HiddenForge Is](What-HiddenForge-Is)**: what problem it solves, and who it's for.
 - **[Quickstart](Quickstart)**: get a working `.onion` in a few minutes.
 - **[How It Works](How-It-Works)**: what happens from container start to a live address.
-- **[What Changed from 2.1.1 to 2.1.5](What-Changed-in-2.1.1-and-2.1.2)**: the current release, and upgrading from 2.1.0.
+- **[What Changed from 2.1.1 to 2.1.6](What-Changed-in-2.1.1-and-2.1.2)**: the current release, and upgrading from 2.1.0.
 - **[What Changed in 2.1.0](What-Changed-in-2.1.0)**: upgrading from 2.0.4, and what to change in your compose file.
 
 ## Going deeper
