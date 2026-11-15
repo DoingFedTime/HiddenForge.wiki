@@ -1,38 +1,58 @@
 # Reproducing the Build
 
-HiddenForge builds bit-for-bit reproducibly. Given the same source commit, you can build the image yourself and get the same OCI index digest as the release. That digest is what the ML-DSA-65 and hardware signatures cover, so a match proves the published image came from the published source. For the signature checks themselves, see [Verifying the Image](Verifying-the-Image).
+HiddenForge builds bit-for-bit reproducibly. Given the same source commit and the same input archive, you can build the image yourself and get the same OCI index digest as the release. That digest is what the release signature covers, so a match proves the published image came from the published source. For the signature checks themselves, see [Verifying the Image](Verifying-the-Image).
 
-## Reproduce 2.1.6
+Since 3.0 the build takes every package, the Tor tarball and the vendored Rust crate from the release's **input archive**, not from a package mirror. `build-inputs.sha256` locks that archive. The only other things the build pulls are the three Docker Hardened Images base and builder images and the BuildKit image, each by digest.
 
-Build from a **fresh clone**. This is not optional (reason below). A two-platform
-OCI build needs a `docker-container` builder (the default `docker` driver cannot
-export one), and an amd64 host needs arm64 emulation for the arm64 half:
+## Reproduce 3.0.0
+
+Build from a **fresh clone**. This is not optional (reason below). A two-platform OCI build needs a `docker-container` builder (the default `docker` driver cannot export one), and an amd64 host needs qemu's `binfmt_misc` handler for aarch64 to build the arm64 half. The release was built with **BuildKit v0.30.0**, pinned below by digest. `dhi.io`, where the base and builder images come from, refuses anonymous pulls, so log in with any Docker account first.
 
 ```bash
-docker run --privileged --rm tonistiigi/binfmt --install arm64   # once per boot
-docker buildx create --name repro --driver docker-container \
-  --driver-opt image=moby/buildkit:v0.30.0 --use   # the BuildKit the release used
-git clone https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
-git checkout v2.1.6
+docker login dhi.io
+git clone --branch v3.0.0 https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
+python3 scripts/build_inputs.py fetch \
+  https://sambent.dev/api/packages/sam/generic/hiddenforge-inputs/3.0.0/hiddenforge-inputs-3.0.0.tar /tmp/hf-inputs
 docker buildx version   # record this; buildx behaviour here is version-sensitive
-export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v2.1.6)
-docker buildx build --platform linux/amd64,linux/arm64 \
+docker buildx create --name repro --driver docker-container \
+  --driver-opt image=moby/buildkit@sha256:0168606be2315b7c807a03b3d8aa79beefdb31c98740cebdffdfeebf31190c9f
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v3.0.0)
+docker buildx build --builder repro --no-cache --platform linux/amd64,linux/arm64 \
+  --build-context inputs=/tmp/hf-inputs \
   --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH \
   --provenance=false --output type=oci,dest=out.tar,rewrite-timestamp=true .
 tar -xOf out.tar index.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["manifests"][0]["digest"])'
 ```
 
-The last line prints the digest to compare. The 2.1.6 index digest is:
+The last line prints the digest to compare. The 3.0.0 index digest is:
 
 ```
-sha256:1127470c84f461004dbca2f35e45c20e5fb669dddde05b13d433ce040692979c
+sha256:5024c341017525b404882e4501c0181eeaddefa3ebab791129a4bb8c893b895b
 ```
 
 If your output matches, you have reproduced the release. Then confirm that this is also the digest the registry serves:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.6 | sha256sum   # bare hex: compare without the sha256: prefix
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:3.0.0 | sha256sum   # bare hex: compare without the sha256: prefix
 ```
+
+## The input archive
+
+The archive is published as the generic package `hiddenforge-inputs`, version 3.0.0, on sambent.dev (the URL in the `fetch` command above). `scripts/build_inputs.py fetch` downloads it over HTTPS into an empty directory, extracts it without trusting the paths inside, and then verifies it. You can repeat the check at any time:
+
+```bash
+python3 scripts/build_inputs.py verify /tmp/hf-inputs
+```
+
+`verify` refuses the archive unless every one of these holds:
+
+1. The directory holds exactly the files in `build-inputs.sha256`, with those hashes. An older or substituted archive fails here, even if everything in it is validly signed.
+2. Each package index carries a valid RSA signature from a key pinned in `signatures/` (Docker's DHI apk key, Alpine's keys).
+3. Every `.apk` matches the checksum its signed index lists.
+4. The Tor tarball's SHA-256 file is signed by one of Tor's release keys, and the tarball matches it.
+5. The vendored `libc` crate matches `Cargo.lock`.
+
+It needs `openssl` and `gpg` on the host. Only `fetch` uses the network.
 
 ## Which digest gets compared
 
@@ -42,12 +62,14 @@ Compare the **OCI index digest** from `index.json` inside the archive (`manifest
 
 | Flag | Why |
 |---|---|
+| `--build-context inputs=...` | The verified input archive. The Dockerfile copies every package, the Tor tarball and the vendored crate from it. |
+| `--no-cache` | Every layer is built again, so a cached layer cannot hide a difference. |
 | `--platform linux/amd64,linux/arm64` | The release index is multi-platform. An amd64-only build produces a different index digest, and that is expected. Use the same `--platform` value the release used. |
 | `--provenance=false` | buildx puts wall-clock timestamps in the SLSA provenance attestation, which lives inside the image index. Left on, the digest changes on every build. |
 | `--output type=oci,...,rewrite-timestamp=true` | Clamps file timestamps to `SOURCE_DATE_EPOCH`. |
-| `--build-arg SOURCE_DATE_EPOCH=...` | The commit time. The build uses it for the one clock-derived field it cannot otherwise control (explained in the table further down). |
+| `--build-arg SOURCE_DATE_EPOCH=...` | The commit time. The Dockerfile sets every file in the added layer to it. |
 
-Both `--provenance=false` and `rewrite-timestamp` behave differently across buildx releases. The 2.1.6 reproduction used buildx v0.19.3 with a `docker-container` builder running BuildKit v0.30.0. Record the versions you build with, because a digest mismatch you cannot attribute to a version is impossible to diagnose.
+Both `--provenance=false` and `rewrite-timestamp` behave differently across buildx and BuildKit releases. The 3.0.0 reproduction used buildx v0.19.3 with a `docker-container` builder running BuildKit v0.30.0. Record the versions you build with, because a digest mismatch you cannot attribute to a version is impossible to diagnose.
 
 ## Why a fresh clone is required
 
@@ -62,41 +84,35 @@ A fresh clone takes its file modes from the umask of whoever cloned it. Up to
 clone under umask 007 and one under 022 built different digests from the same
 commit, and 2.1.0 reproduces only under the umask it was released from. From
 2.1.1 every `COPY` states its mode with `--chmod`. Two two-platform builds of
-`v2.1.6`, cloned under umask 007 and under 022, gave byte-identical archives.
+`v3.0.0`, cloned under umask 007 and under 022, gave byte-identical archives.
 
 ## What the Dockerfile does to stay reproducible
 
 | Source of non-determinism | Fix in the Dockerfile |
 |---|---|
-| apk stamps a new account's `/etc/shadow` "last-change" field with the current day | A `sed` pins every account's field to the `SOURCE_DATE_EPOCH` day. It applies to every row, so a future package that adds a user cannot reintroduce the drift. |
-| `/var/log/apk.log` records wall-clock operation times | Deleted after each `apk add` or `apk del`. |
-| `apk add --virtual` gives each virtual package a self-generated checksum that differed between two builds of identical source | `py3-pip` is installed by name, then removed with `apk del py3-pip`. |
-| mkp224o's upstream `configure` injects `-march=native` | `CFLAGS="-O3"` is set explicitly. This also keeps the binary from faulting on a different CPU. |
+| Packages and sources fetched at build time change between builds | They come from the locked input archive, installed with `apk add --no-network` and `cargo build --offline`, and every `RUN` step has `--network=none`, so nothing can be fetched. |
+| `/var/log/apk.log` records wall-clock operation times | Deleted after the `apk add` in the C build stage. |
+| File modification times | Every file in the added layer is set to `SOURCE_DATE_EPOCH` with `touch`, and `rewrite-timestamp` clamps the rest. |
+| Build paths and build ids end up in binaries | Tor and mkp224o are built with `-ffile-prefix-map`, `-fno-ident` and `--build-id=none`; the Rust binary with `--remap-path-prefix` and `--build-id=none`. |
+| File modes depend on the cloner's umask | Every `COPY` states its mode with `--chmod`, and the directories are created first so they do not inherit a file mode. |
 
 ## What is verified, and what is not
 
-The reproduction above is run on an amd64 builder. The 2.0.4 documentation says only its amd64 manifest was reproduced and treats arm64 as unverified until it is reproduced on a builder that can run it. For 2.1.6, two clean two-platform builds of the `v2.1.6` tag, cloned from the public repository under two different umasks, gave the same index digest. The arm64 image (the same software as 2.1.0's) booted in a full-system arm64 VM under QEMU. It has not run on real ARM hardware.
+Two clean two-platform builds of the `v3.0.0` tag, from fresh clones under umask 007 and under 022, gave the same index digest, which covers both platform manifests, and the two OCI archives were byte-for-byte identical. Both ran on the maintainer's machine, so no second, independent builder has reproduced it yet. A build on another machine would remove that single point.
 
-## Old tags may no longer rebuild
+The arm64 half was built under qemu emulation on an amd64 host. The arm64 image was run in a full-system arm64 VM, where it came up healthy and served over Tor. It has not run on real ARM hardware.
 
-Alpine prunes superseded package versions from its index. The build file pins exact apk versions (for example `tor=0.4.9.14-r0`), and `apk add --no-cache` fetches the index at build time, so digest-pinning the base image does not freeze it. A pin that was valid at release time stops resolving once a security update lands.
+## Old tags no longer rebuild
 
-When that happens the build fails at `apk add`. It does not produce a different image. That is the intended failure mode, and the consequence is that a source build of an older tag will not necessarily reproduce.
+2.x pinned exact Alpine package versions (for example `tor=0.4.9.11-r0` in `v2.0.4`), and `apk add` fetched the index at build time. Alpine prunes superseded packages from its index, so those pins stopped resolving once a security update landed, and the build failed at `apk add`. `v2.0.4` and `v2.1.6` cannot be rebuilt from source today. Their signatures still verify; what is gone is the ability to rebuild them.
 
-A concrete case: `v2.0.4` pins `tor=0.4.9.11-r0` and `python3=3.12.14-r0`, and both have been pruned from Alpine's v3.23 index. Rebuilding `v2.0.4` today fails. The 2.0.4 image is still verifiable through its signatures; what is gone is the ability to rebuild it from source. The same pruning broke this project's own master several times (a build with a warm cache hid it, because the packages were still cached).
+3.0 removes the cause. It builds from an archive of its inputs, which `build-inputs.sha256` locks and `fetch` verifies, so Alpine pruning cannot break it. The archive is kept for the current release and the one before it.
 
-These guards exist so the next pruned pin is found early:
+Two CI jobs guard this:
 
 | Guard | What it does |
 |---|---|
-| `scripts/check_pins.py` | Reads the Alpine index and checks every `apk add` pin in the Dockerfile. Exit 2 means a pinned version is gone (the build will fail). A newer version available is reported with exit 0, because a bump is a reviewed decision. Exit 3 means the check could not be made (the index could not be fetched, was empty or unreadable, or the arguments were bad), never a false pass. |
-| CI `pin-freshness` job | Runs `check_pins.py` on a schedule or on dispatch, so the next pruned pin is found before a build needs it. |
-| CI `reproducibility` job | Clones the commit twice, under umask 007 and 022, builds each for `linux/amd64`, and fails if the index digests differ. It runs on every `v*` tag too. The two-platform digest is reproduced by hand before a release is signed. |
+| `inputs-integrity` job | Runs `scripts/build_inputs.py verify` over the archived inputs (lock, signatures, checksums) on a schedule or on dispatch, and warns when Tor has published a newer stable release than the one the build pins. |
+| `reproducibility` job | Clones the commit twice, under umask 007 and 022, builds each for `linux/amd64` on a BuildKit builder of its own (pinned by digest, removed afterwards), and fails if the index digests differ. It runs on every `v*` tag too. The two-platform digest is reproduced by hand before a release is signed. |
 
-Run the pin check yourself:
-
-```bash
-python3 scripts/check_pins.py
-```
-
-The `mkp224o-build` stage installs its build tools unpinned on purpose. They are not in the final image, and the stage's only output is the hash-checked, statically linked generator binary.
+`scripts/check_pins.py` and the `pin-freshness` job are gone, because there are no apk pins left to check.

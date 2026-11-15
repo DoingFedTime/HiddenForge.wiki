@@ -6,6 +6,12 @@ Moving to a new version of HiddenForge keeps your `.onion` address, as long as y
 
 Back up your key folder if you haven't lately. An upgrade shouldn't lose it, but a backup costs nothing and the address is irreplaceable. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
 
+## Upgrading from 2.1.x to 3.0.0
+
+From any 2.1.x release nothing else is needed: pull the new image and recreate the container with the same compose file, the same key folder and the same `*_TOR_SERVICE_HOSTS` lines. The address stays the same. Upgrading a 2.1.6 volume to 3.0.0 and rolling it back were both tested with the same key.
+
+What changed is inside the image: it has no shell and no Python. Commands 2.x ran inside the container (the healthcheck, `cat` of the hostname, `su-exec tor ...`, `hiddenforge ...`) still answer in the forms 2.x used. Anything else, such as `docker exec <container> sh`, is refused with a message pointing to `hiddenforge <command>`. Use `hiddenforge status`, `doctor` and `show` instead. The 3.0 options (`setup --no-root`, `setup --encrypt-keys`, `client-auth`, full vanguards) are all off until you turn them on. See [The hiddenforge CLI](The-hiddenforge-CLI). If you are on 2.0.4, read the README's section on upgrading from 2.0.4 first.
+
 ## The upgrade
 
 1. **Check what changed.** Read the release notes / changelog for the new version, especially anything under "Security" or "Changed." Occasionally a new version changes a default worth knowing about.
@@ -27,14 +33,14 @@ Back up your key folder if you haven't lately. An upgrade shouldn't lose it, but
 Your key folder is a mounted volume, so the new container starts with the same keys and serves the same address. You should see the same `.onion` when you check:
 
 ```bash
-docker compose exec tor cat /var/lib/tor/hidden_service/mysite/hostname
+hiddenforge show --keys ./tor-keys --name mysite
 ```
 
 5. **Wait until it reports ready**, then confirm the address loads in Tor Browser. Tor starts from scratch on every restart (its state is not kept), so allow from tens of seconds to a few minutes; `hiddenforge status --container tor --keys ./tor-keys` says when it is ready and, if not, why.
 
 ## Why your address survives
 
-On every start, HiddenForge creates the service folder only if it's missing and leaves any existing key exactly as it found it. It never regenerates or overwrites a key. So a new image with a newer Tor version reuses the key you already have. This is tested as part of each release: upgrading from the previous release and rolling back again both keep the same key and the same address.
+On every start, HiddenForge creates the service folder only if it's missing and leaves any existing key exactly as it found it. It never regenerates or overwrites a key. So a new image with a newer Tor version reuses the key you already have.
 
 ## Upgrading your backend
 
@@ -43,3 +49,11 @@ You don't need to touch the tor container when you upgrade or recreate your **ba
 ## Rolling back
 
 If a new version misbehaves, roll back by setting the image tag to the previous version and running `docker compose up -d` again. Because your keys are untouched, the older version comes back with the same address. This is another reason to pin an explicit version rather than `latest`: you always have a known-good tag to return to.
+
+**Sealed keys cannot be rolled back as they are.** If you turned on key encryption at rest (`setup --encrypt-keys`), 2.1.6 cannot read the sealed key. Before rolling back, stop the service and turn encryption off:
+
+```bash
+hiddenforge unseal-keys --keys ./tor-keys --name myapp --passphrase-file ./key-passphrase.txt
+```
+
+`unseal-keys` puts the plaintext key back, checks it matches the sealed one, and only then removes the sealed copy. Remove `HIDDENFORGE_KEY_PASSPHRASE_FILE` and the passphrase secret from the compose file as well, or a 3.0 start would seal the key again.

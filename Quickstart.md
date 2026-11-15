@@ -25,7 +25,7 @@ It defines two services: `tor` (HiddenForge) and `web`, a placeholder nginx
 backend that sits only on the internal network, reachable by Tor and not from
 the internet.
 
-> The image is published to both `sambent.dev/sam/hiddenforge` and Docker Hub (`doingfedtime/hiddenforge`). Both serve the same digest.
+> The image is published to both `sambent.dev/sam/hiddenforge` and Docker Hub (`doingfedtime/hiddenforge`). Both serve the same digest. The compose file pulls `:latest`; to check what you pulled before you rely on it, see [Verifying the Image](Verifying-the-Image).
 
 ## 2. Understand the one line you edit
 
@@ -50,7 +50,7 @@ The prefix (`MYAPP`) becomes your service's folder name, lowercased with undersc
 docker compose up -d
 ```
 
-The first start takes a few minutes. Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. Two to six minutes is normal on a first run, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is reachable, not just running. Later restarts start Tor from scratch too (its state is not kept), so allow from tens of seconds to a few minutes.
+Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. On a fast connection that took under a minute in the release tests; on a slow one allow up to six minutes, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is reachable, not just running. Later restarts start Tor from scratch too (its state is not kept), so allow from tens of seconds to a few minutes.
 
 ## 4. Get your address
 
@@ -61,7 +61,7 @@ docker compose exec tor cat /var/lib/tor/hidden_service/mysite/hostname
 On rootless Podman, read it as the `tor` user instead (see [Rootless Podman](Rootless-Podman) for why):
 `... exec tor su-exec tor cat /var/lib/tor/hidden_service/mysite/hostname`.
 
-That prints your `.onion`. Open it in Tor Browser and you should see your backend.
+That prints your `.onion`. Open it in Tor Browser and you should see your backend. `hiddenforge show --keys ./tor-keys --name mysite` also prints it from the host.
 
 If it isn't up yet, give it another minute and try again. If it still isn't working after a few minutes, see [Troubleshooting](Troubleshooting).
 
@@ -72,5 +72,6 @@ Your address lives in the `./tor-keys` folder you created. **Back it up.** If yo
 ## Next
 
 - Swap `nginx:alpine` for your own app image, keep it on `tor-internal` only, and run `docker compose up -d` again. HiddenForge notices the backend's new address by itself.
+- Want more than the defaults? Three options are off until you ask: `hiddenforge setup --no-root` (nothing runs as root), `hiddenforge setup --encrypt-keys` (the service key is encrypted on the volume) and `hiddenforge client-auth add` (only clients with a key can reach the service). See [What Changed in 3.0.0](What-Changed-in-3.0.0).
 - Serving more than one site? See [Running Multiple Services](Running-Multiple-Services).
 - Want to know what just happened under the hood? See [How It Works](How-It-Works).

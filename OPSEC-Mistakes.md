@@ -15,7 +15,7 @@ The whole design rests on your backend being unreachable except through Tor. The
 Your `.onion` is a private key. There are two ways to lose:
 
 - **Lose the key file** and the address is gone forever. Back it up, encrypted and offline. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
-- **Leak the key file** and someone else can impersonate your service. Don't paste it, email it, or sync it to a third-party cloud in the clear. If it might have been exposed, generate a new address.
+- **Leak the key file** and someone else can impersonate your service. Don't paste it, email it, or sync it to a third-party cloud in the clear. If it might have been exposed, generate a new address. `hiddenforge setup --encrypt-keys` seals the key on the volume, which protects a disk or backup taken while the service is stopped; it does not help once the host is running and compromised, or if the passphrase file sits beside the volume.
 
 ## Metadata in your content
 
@@ -44,7 +44,8 @@ HiddenForge hardens the container, not the machine under it.
 
 - **Clock drift.** If the host clock is off by more than about half an hour, Tor starts but can't validate the network, so it never finishes bootstrapping. Keep time synced.
 - **Leaving logs on.** HiddenForge turns off the container's host log by default. If you turn logging back on for debugging, remember it writes Tor's log (startup, warnings, and the timing of events) to the host disk. Turn it off again. `hiddenforge status` and `hiddenforge doctor` answer most questions without it.
-- **Running as full root unnecessarily.** Prefer rootless Podman where you can. A container escape then lands in an unprivileged user namespace, not on the host as root.
+- **Running as full root unnecessarily.** Prefer rootless Podman where you can. A container escape then lands in an unprivileged user namespace, not on the host as root. If you can hand the key folder to uid 100 yourself, `hiddenforge setup --no-root` starts the container with no capabilities, and nothing in it ever runs as root.
+- **Running an image you did not verify.** Check the signature and, ideally, reproduce the build before you put a key on it. See [Verifying the Image](Verifying-the-Image).
 
 ## The mindset
 

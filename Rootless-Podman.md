@@ -24,7 +24,7 @@ COMPOSE=/usr/libexec/docker/cli-plugins/docker-compose
 mkdir -p ./tor-keys
 $COMPOSE -p hiddenforge -f podman-compose.yml up -d
 
-# Read the .onion address once Tor bootstraps (first boot: a few minutes, up to ~6)
+# Read the .onion address once Tor bootstraps (usually under a minute, up to ~6 on a slow connection)
 $COMPOSE -p hiddenforge -f podman-compose.yml exec tor su-exec tor cat /var/lib/tor/hidden_service/myapp/hostname
 ```
 
@@ -57,7 +57,9 @@ $COMPOSE -p hiddenforge -f podman-compose.yml exec tor su-exec tor cat /var/lib/
 
 The Podman file drops `DAC_OVERRIDE`, so the root user that `exec` gives you cannot traverse the 0700 tor-owned data directory. Reading it as `tor` is the correct way. If you hit "Permission denied", do not add `DAC_OVERRIDE` back and do not loosen the key directory.
 
-The same drop has a second effect. Tor writes `hostname` as `tor` with mode 0600, so the root supervisor cannot read it either, and reading it is how the `<name>.onion` file lands in your key volume. With the shipped Podman file that file is never created. (A fragment from `hiddenforge setup --runtime podman` keeps all five capabilities, so with that fragment the file is created.) The key directory also belongs to a subuid inside the user namespace, so the host cannot read it directly. `hiddenforge show` says exactly that:
+The in-image CLI does the switch for you: `podman exec <container> hiddenforge show --name myapp` and `hiddenforge doctor` work as root, because the program reads the key directory as the tor user. Only `cat` needs `su-exec tor`.
+
+The key directory belongs to a subuid inside the user namespace, so the host cannot read it directly. Tor writes `hostname` as `tor` with mode 0600, and the supervisor reads it as the tor user and writes `<name>.onion` into your key volume. That file is world-readable, so `hiddenforge show --keys ./tor-keys --name myapp` works from the host once the address is published. (2.1.x never wrote this file under the shipped Podman file, so `show` needed `--container` there, and `show` or `doctor` as root in the container failed with a Python traceback.) Until then `show` exits 4:
 
 ```console
 $ hiddenforge show --keys ./tor-keys --name myapp --json
@@ -66,7 +68,7 @@ $ hiddenforge show --keys ./tor-keys --name myapp --json
  "onion": null, ...}
 ```
 
-The address is still served. `hiddenforge show --container tor` asks the container for it, as the tor user. Docker publishes `<name>.onion` normally, so `show` works from the host there.
+`hiddenforge show --container tor` asks the container for the address as the tor user, which also works while the file does not exist yet.
 
 ## Three capabilities, not five
 
@@ -78,6 +80,10 @@ The address is still served. `hiddenforge show --container tor` asks the contain
 | `SETUID` / `SETGID` | Required | Required |
 
 `podman-compose.yml` therefore lists `CHOWN`, `SETUID` and `SETGID` after `cap_drop: ALL`. (`hiddenforge setup --runtime podman` still emits all five, because it cannot tell a rootless engine from a rootful one; on rootless Podman you may drop the two extra.) `hiddenforge doctor` knows the difference: on a rootless engine it requires those three, and on rootful Docker it requires all five.
+
+## No-root mode
+
+`hiddenforge setup --runtime podman --no-root` writes a fragment that starts the container as the tor user (100:101) with no capabilities at all. `deploy.sh` runs `podman unshare chown -R 100:101` on the key directory once, because nothing inside the container may chown. `hiddenforge doctor` recognises the mode and requires no capabilities. Back up such a key directory the same way, with `podman unshare hiddenforge backup`.
 
 ## No healthcheck
 

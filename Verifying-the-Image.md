@@ -9,40 +9,44 @@ There are two independent things you can verify: that the image was **signed by 
 The image is published to two registries:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:2.1.6   # the maintainer's own registry
-docker pull doingfedtime/hiddenforge:2.1.6      # Docker Hub
+docker pull sambent.dev/sam/hiddenforge:3.0.0   # the maintainer's own registry
+docker pull doingfedtime/hiddenforge:3.0.0      # Docker Hub
 ```
 
-Both serve the identical digest, and the signatures below verify either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
+Both serve the identical index (`sha256:5024c341017525b404882e4501c0181eeaddefa3ebab791129a4bb8c893b895b` for 3.0.0, covering `linux/amd64` and `linux/arm64`), and the signature below verifies either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
 
 The digest, not the tag, is what the signatures are over. Check which digest you received:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:2.1.6 | sha256sum
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:3.0.0 | sha256sum
 # or
-docker buildx imagetools inspect sambent.dev/sam/hiddenforge:2.1.6 | head -3
+docker buildx imagetools inspect sambent.dev/sam/hiddenforge:3.0.0 | head -3
 ```
 
-It must equal the contents of `signatures/hiddenforge.digest` in the [code repository](https://sambent.dev/sam/HiddenForge) (`sha256sum` prints the bare hex; the file has a `sha256:` prefix).
+It must equal the contents of `signatures/hiddenforge.digest` on master in the [code repository](https://sambent.dev/sam/HiddenForge) (`sha256sum` prints the bare hex; the file has a `sha256:` prefix).
 
 ## 1. Check the signatures
 
-The release is signed two separate ways, with no dependency on any outside transparency log or third-party service. The verification material lives in the `signatures/` folder of the code repository.
+The release digest is signed with ML-DSA-65, and a release may also carry a hardware-key (SSH-FIDO2) signature. Neither depends on an outside transparency log or third-party service. The verification material lives in the `signatures/` folder of the code repository.
 
 ### The one-command check
 
-The `hiddenforge` CLI (`scripts/hiddenforge` in the repository, Python 3.10 or later) does the digest check and both signature checks together. Run it from the root of a clone of the repository, where it reads `signatures/`, or point it there with `--sigdir`:
+The `hiddenforge` CLI (`scripts/hiddenforge` in the repository, Python 3.10 or later) does the digest check and the signature checks together. Run it from the root of a clone of the repository, where it reads `signatures/`, or point it there with `--sigdir`:
 
 ```bash
 git clone https://sambent.dev/sam/HiddenForge.git && cd HiddenForge
-scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:<version> --json
+scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:3.0.0 --allow-pq-only --json
 ```
 
-`signatures/` on master holds the latest release's signatures. A release's signatures are committed *after* its tag (the digest depends on the tagged commit), so a checkout of a tag carries the release before it. To verify an older release, check out the commit that added its signatures (`git log -- signatures/hiddenforge.digest`), not its tag.
+It reads the registry digest with `skopeo`, so install that first; without it the check fails with "could not resolve registry digest". `--skip-registry` checks the signatures alone.
+
+If you pin the image by digest (`sambent.dev/sam/hiddenforge@sha256:...`), the CLI compares that digest with the signed digest on every run, including with `--skip-registry`, and refuses a reference pinned to any other digest. Before 3.0.0, `--skip-registry` ignored the digest after the `@` and answered `ok`.
+
+**Verify from master, not from the tag.** `signatures/` on master holds the latest release's signatures. A release's signatures are committed *after* its tag (the digest depends on the tagged commit), so a checkout of a tag carries the release before it: `v3.0.0` still holds the 2.1.6 signature files, which do not match the 3.0.0 digest. That mismatch means "look on master", not "tampered with". To verify an older release, check out the commit that added its signatures (`git log -- signatures/hiddenforge.digest`), not its tag.
 
 It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if either half of the signature cannot be checked, unless you accept that explicitly: `--allow-classical-only` when the post-quantum half is missing, `--allow-pq-only` when the hardware half is. Either way the result says `complete: false`. A signature that is present but wrong is never excused.
 
-> **2.1.0 to 2.1.6 are signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for them, so verify with `--allow-pq-only` and use the ML-DSA check below. A hardware signature may be added later over the same digest.
+> **3.0.0 and 2.1.0 to 2.1.6 are signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for them, so verify with `--allow-pq-only` (the result says `complete: false`) and use the ML-DSA check below. A hardware signature may be added later over the same digest, which would not need a new image. The signing key is a file on the maintainer's workstation, so for these releases the reproducible build below is the second check: do not rely on the signature alone.
 
 ### Check the keys first
 
@@ -75,7 +79,7 @@ It prints `Signature Verified Successfully`.
 
 ### Hardware key (YubiKey / SSH-FIDO2)
 
-This signature was made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk. (2.1.0, 2.1.1 and 2.1.2 do not carry one; see the note above.)
+This signature is made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk. 3.0.0 does not carry one (`hiddenforge.digest.sig` is not published for it; see the note above). When a release does, check it with:
 
 ```bash
 ssh-keygen -Y verify \
@@ -86,7 +90,7 @@ ssh-keygen -Y verify \
   < hiddenforge.digest
 ```
 
-Both sign the same image digest. Together they cover different kinds of risk: a future quantum attack, and impersonation without the hardware token.
+When both are present they sign the same image digest and cover different kinds of risk: a future quantum attack, and impersonation without the hardware token.
 
 ### A note on cosign, and on the signing key
 
@@ -96,11 +100,11 @@ Also from 2.0.4, the maintainer signs with a single per-identity key rather than
 
 ## 2. Reproduce the build yourself
 
-Signatures tell you *who* signed the image. A reproducible build tells you *what is in it*: that it was built from the public source and nothing was slipped in along the way. Build the release tag from a fresh clone and you get the same two-platform index digest as `signatures/hiddenforge.digest`.
+Signatures tell you *who* signed the image. A reproducible build tells you *what is in it*: that it was built from the public source and nothing else was added to it. Build the release tag from a fresh clone, with no network in any build step, from the release's published input archive (a generic package `hiddenforge-inputs` on sambent.dev, fetched and verified with `scripts/build_inputs.py`), and you get the same two-platform index digest as `signatures/hiddenforge.digest`.
 
 The full procedure, the flags that make it work and the reasons a fresh clone is required are on [Reproducing the Build](Reproducing-the-Build).
 
-> Reproducibility applies from **2.0.4** onward. An old tag can stop rebuilding once Alpine prunes the exact package versions it pins (`v2.0.4` no longer builds for that reason); its signatures still verify.
+> Reproducibility applies from **2.0.4** onward. The 2.x tags no longer rebuild: they pinned exact Alpine package versions, and Alpine has pruned them (`v2.0.4` and `v2.1.6` fail at `apk add`); their signatures still verify. 3.0 builds from an input archive that the repository's `build-inputs.sha256` locks, kept for the current release and the one before it.
 
 ## If a check fails
 

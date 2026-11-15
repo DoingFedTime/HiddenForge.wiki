@@ -2,14 +2,15 @@
 
 HiddenForge runs a Tor onion service (a `.onion` site) inside a locked-down container, so the machine hosting your site never has to be exposed to the internet. You point it at your web app, it hands you a `.onion` address, and your visitors reach you over Tor.
 
-It ships with the safety settings already turned on: the guard-protection addon (Vanguards), Tor's built-in sandbox, proof-of-work flood defenses, a read-only filesystem, and dependencies pinned to exact versions, with hashes for the Python packages and the vanity generator's source. You don't have to be a Tor expert to run it safely. This wiki explains what every piece does, so you can check each one yourself.
+It ships with the safety settings already turned on: Tor's guard protection (vanguards-lite, plus native guard monitors), Tor's built-in sandbox, proof-of-work flood defenses, and a read-only filesystem. The image is Docker's minimal `static` base plus Tor, the libraries Tor links, one small Rust program and the vanity generator, built from inputs that are checked against published hashes and signatures. You don't have to be a Tor expert to run it safely. This wiki explains what every piece does, so you can check each one yourself.
 
 ## Start here
 
 - **[What HiddenForge Is](What-HiddenForge-Is)**: what problem it solves, and who it's for.
 - **[Quickstart](Quickstart)**: get a working `.onion` in a few minutes.
 - **[How It Works](How-It-Works)**: what happens from container start to a live address.
-- **[What Changed from 2.1.1 to 2.1.6](What-Changed-in-2.1.1-and-2.1.2)**: the current release, and upgrading from 2.1.0.
+- **[What Changed in 3.0.0](What-Changed-in-3.0.0)**: the current release, and upgrading from 2.1.x (nothing to do).
+- **[What Changed from 2.1.1 to 2.1.6](What-Changed-in-2.1.1-and-2.1.2)**: the last 2.1.x releases, and upgrading from 2.1.0.
 - **[What Changed in 2.1.0](What-Changed-in-2.1.0)**: upgrading from 2.0.4, and what to change in your compose file.
 
 ## Going deeper

@@ -41,8 +41,14 @@ Remove the shipped `web` service if nothing uses it any more.
 You now have two `.onion` addresses, one per service folder:
 
 ```bash
+hiddenforge show --keys ./tor-keys --name blog
+hiddenforge show --keys ./tor-keys --name admin
+```
+
+Without `--name`, `show` prints every service it can find in the key folder; if it cannot list them, it asks for `--name`. The container can also be asked directly (under rootless Podman, add `su-exec tor` before `cat`):
+
+```bash
 docker compose exec tor cat /var/lib/tor/hidden_service/blog/hostname
-docker compose exec tor cat /var/lib/tor/hidden_service/admin/hostname
 ```
 
 The folder name comes from the variable prefix, lowercased with underscores turned into hyphens. `BLOG` becomes `blog`, and `MY_ADMIN` would become `my-admin`.
@@ -57,6 +63,16 @@ WEB_TOR_SERVICE_HOSTS: "80:web:80,443:web:443"
 
 Both ports belong to the same `.onion` address.
 
+## Generating the same thing with `setup`
+
+`hiddenforge setup` can write this configuration for you. `--service` is repeatable and takes `name:onion_port:host:port`:
+
+```bash
+hiddenforge setup --service blog:80:blog:80 --service admin:80:admin:8080 --out ./deploy
+```
+
+Mappings that share a name are joined into one variable, so `--service blog:80:blog:80 --service blog:443:blog:443` gives `BLOG_TOR_SERVICE_HOSTS: "80:blog:80,443:blog:443"`. `--services` takes the same entries comma-separated. See [The hiddenforge CLI](The-hiddenforge-CLI).
+
 ## Reading the mapping format
 
 Each mapping is `onion_port:backend_name:backend_port`. There is a two-part shorthand, `onion_port:backend_port`, but it points at `127.0.0.1` inside the tor container itself, which is only useful if your app runs in the same container. That is not the normal setup here. For the standard "separate backend container" layout, always use the three-part form with the backend's service name.
@@ -66,5 +82,7 @@ Each mapping is `onion_port:backend_name:backend_port`. There is a two-part shor
 HiddenForge is forgiving about mistakes. A single bad mapping (an invalid port, a malformed entry) is skipped, and the rest of your services still come up. An invalid service name skips just that one variable. A backend name that doesn't resolve yet is skipped too, and added automatically once it resolves. The container keeps running either way. If a service is missing, `hiddenforge status --json` lists every skipped mapping and why under `dropped_mappings` (container logging is off by design, so the logs won't tell you).
 
 ## Keep the security settings on every backend
+
+Per-service options use the service name. `hiddenforge client-auth add --keys ./tor-keys --name admin --client alice` restricts only the `admin` address to authorized clients, and leaves `blog` public.
 
 Each backend you add should follow the same pattern as the example: on `tor-internal` only, no `ports:` mapping, `read_only` with small `noexec,nosuid,nodev` tmpfs mounts for anything it must write. A backend with a published port or an internet route is the one mistake that undoes the whole design. See [OPSEC: Mistakes That Deanonymize You](OPSEC-Mistakes).
