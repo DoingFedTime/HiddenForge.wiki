@@ -14,6 +14,7 @@ Tor's state file is now saved as `tor-state` in the key folder of the service wh
 |---|---|
 | Is it encrypted with `--encrypt-keys`? | No. Someone holding the key folder learns which guards the service uses, not its key. |
 | Do `backup` and `restore` carry it? | Yes, with the keys. |
+| Does a new address from `rotate` keep the old guards? | No. `rotate` moves the file out with the old key, so the new address starts with guards of its own. |
 | What if I delete it? | Tor chooses guards once more at the next start. Nothing else changes. |
 
 ## Per-visitor circuit ID (opt-in)
