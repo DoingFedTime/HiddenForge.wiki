@@ -16,7 +16,7 @@ Usually under a minute on a fast connection, up to six minutes on a slow one. To
 Yes, optionally. The image ships a vanity-prefix generator (`hiddenforge vanity --prefix PREFIX --keys DIR`, or run the image with `vanity --prefix PREFIX --out DIR`); generate the key offline and put it in your key folder before first start. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
 
 **Will upgrading change my address?**
-No, as long as you keep your key folder. Upgrades never touch existing keys. Moving from 2.1.x to 3.0.0 is a drop-in: same compose file, keys, address and commands, and going back to 2.1.6 keeps the address too (see [What Changed in 3.0.0](What-Changed-in-3.0.0)). See [Upgrading Safely](Upgrading-Safely).
+No, as long as you keep your key folder. Upgrades never touch existing keys. Moving from 2.1.x to 3.0.x keeps the compose file, the keys and the address, and going back to 2.1.6 keeps the address too (see [What Changed in 3.0.1](What-Changed-in-3.0.1)). See [Upgrading Safely](Upgrading-Safely).
 
 **Can I run more than one site?**
 Yes. Each `*_TOR_SERVICE_HOSTS` variable is its own independent `.onion`. See [Running Multiple Services](Running-Multiple-Services).
@@ -40,10 +40,10 @@ Your service still works on Tor's built-in vanguards-lite protection. It's degra
 It's a strong default, but guard protection is Tor's vanguards-lite, which pins no layer-3 guards. For a long-lived, high-risk service 3.0 offers full vanguards as an opt-in (`HIDDENFORGE_VANGUARDS: full`, which requires `TOR_SANDBOX: "0"`, so it gives up Tor's own seccomp sandbox). Read the "limits" section of [The Security Model](Security-Model) before betting something serious on it.
 
 **How do I know the image is really yours and not tampered with?**
-Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key; 3.0.0 and 2.1.0 to 2.1.6 publish only the ML-DSA half, so `hiddenforge verify-image` needs `--allow-pq-only` and reports `complete: false`) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
+Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key; 3.0.x and 2.1.0 to 2.1.6 publish only the ML-DSA half, so `hiddenforge verify-image` needs `--allow-pq-only` and reports `complete: false`) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
 
 **Where does it get published?**
-The maintainer's own registry at `sambent.dev/sam/hiddenforge`, and Docker Hub at `doingfedtime/hiddenforge`. Both serve the identical digest: for 3.0.0 the index `sha256:5024c341017525b404882e4501c0181eeaddefa3ebab791129a4bb8c893b895b`, covering linux/amd64 and linux/arm64.
+The maintainer's own registry at `sambent.dev/sam/hiddenforge`, and Docker Hub at `doingfedtime/hiddenforge`. Both serve the identical digest: for 3.0.1 the index `sha256:a267ae01f604b0c5a6a125972cb6d92ccfdb9a9f8e9240ab709108baafc09b76`, covering linux/amd64 and linux/arm64.
 
 **Can I get a shell in the container?**
 No. The image holds Tor, its libraries, the `hiddenforge` program and the vanity generator, on Docker's minimal `static` base, and nothing to run a shell with. `docker exec <container> sh` is refused with a message pointing to `hiddenforge <command>`. Every command inside the container is `hiddenforge <command>`; see [The hiddenforge CLI](The-hiddenforge-CLI).

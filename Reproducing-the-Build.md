@@ -4,19 +4,19 @@ HiddenForge builds bit-for-bit reproducibly. Given the same source commit and th
 
 Since 3.0 the build takes every package, the Tor tarball and the vendored Rust crate from the release's **input archive**, not from a package mirror. `build-inputs.sha256` locks that archive. The only other things the build pulls are the three Docker Hardened Images base and builder images and the BuildKit image, each by digest.
 
-## Reproduce 3.0.0
+## Reproduce 3.0.1
 
 Build from a **fresh clone**. This is not optional (reason below). A two-platform OCI build needs a `docker-container` builder (the default `docker` driver cannot export one), and an amd64 host needs qemu's `binfmt_misc` handler for aarch64 to build the arm64 half. The release was built with **BuildKit v0.30.0**, pinned below by digest. `dhi.io`, where the base and builder images come from, refuses anonymous pulls, so log in with any Docker account first.
 
 ```bash
 docker login dhi.io
-git clone --branch v3.0.0 https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
+git clone --branch v3.0.1 https://sambent.dev/sam/HiddenForge.git /tmp/hf && cd /tmp/hf
 python3 scripts/build_inputs.py fetch \
-  https://sambent.dev/api/packages/sam/generic/hiddenforge-inputs/3.0.0/hiddenforge-inputs-3.0.0.tar /tmp/hf-inputs
+  https://sambent.dev/api/packages/sam/generic/hiddenforge-inputs/3.0.1/hiddenforge-inputs-3.0.1.tar /tmp/hf-inputs
 docker buildx version   # record this; buildx behaviour here is version-sensitive
 docker buildx create --name repro --driver docker-container \
   --driver-opt image=moby/buildkit@sha256:0168606be2315b7c807a03b3d8aa79beefdb31c98740cebdffdfeebf31190c9f
-export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v3.0.0)
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct v3.0.1)
 docker buildx build --builder repro --no-cache --platform linux/amd64,linux/arm64 \
   --build-context inputs=/tmp/hf-inputs \
   --build-arg SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH \
@@ -24,21 +24,21 @@ docker buildx build --builder repro --no-cache --platform linux/amd64,linux/arm6
 tar -xOf out.tar index.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["manifests"][0]["digest"])'
 ```
 
-The last line prints the digest to compare. The 3.0.0 index digest is:
+The last line prints the digest to compare. The 3.0.1 index digest is:
 
 ```
-sha256:5024c341017525b404882e4501c0181eeaddefa3ebab791129a4bb8c893b895b
+sha256:a267ae01f604b0c5a6a125972cb6d92ccfdb9a9f8e9240ab709108baafc09b76
 ```
 
 If your output matches, you have reproduced the release. Then confirm that this is also the digest the registry serves:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:3.0.0 | sha256sum   # bare hex: compare without the sha256: prefix
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:3.0.1 | sha256sum   # bare hex: compare without the sha256: prefix
 ```
 
 ## The input archive
 
-The archive is published as the generic package `hiddenforge-inputs`, version 3.0.0, on sambent.dev (the URL in the `fetch` command above). `scripts/build_inputs.py fetch` downloads it over HTTPS into an empty directory, extracts it without trusting the paths inside, and then verifies it. You can repeat the check at any time:
+The archive is published as the generic package `hiddenforge-inputs`, version 3.0.1, on sambent.dev (the URL in the `fetch` command above). `scripts/build_inputs.py fetch` downloads it over HTTPS into an empty directory, extracts it without trusting the paths inside, and then verifies it. You can repeat the check at any time:
 
 ```bash
 python3 scripts/build_inputs.py verify /tmp/hf-inputs
@@ -69,7 +69,7 @@ Compare the **OCI index digest** from `index.json` inside the archive (`manifest
 | `--output type=oci,...,rewrite-timestamp=true` | Clamps file timestamps to `SOURCE_DATE_EPOCH`. |
 | `--build-arg SOURCE_DATE_EPOCH=...` | The commit time. The Dockerfile sets every file in the added layer to it. |
 
-Both `--provenance=false` and `rewrite-timestamp` behave differently across buildx and BuildKit releases. The 3.0.0 reproduction used buildx v0.19.3 with a `docker-container` builder running BuildKit v0.30.0. Record the versions you build with, because a digest mismatch you cannot attribute to a version is impossible to diagnose.
+Both `--provenance=false` and `rewrite-timestamp` behave differently across buildx and BuildKit releases. The 3.0.1 reproduction used buildx v0.19.3 with a `docker-container` builder running BuildKit v0.30.0. Record the versions you build with, because a digest mismatch you cannot attribute to a version is impossible to diagnose.
 
 ## Why a fresh clone is required
 
@@ -84,7 +84,7 @@ A fresh clone takes its file modes from the umask of whoever cloned it. Up to
 clone under umask 007 and one under 022 built different digests from the same
 commit, and 2.1.0 reproduces only under the umask it was released from. From
 2.1.1 every `COPY` states its mode with `--chmod`. Two two-platform builds of
-`v3.0.0`, cloned under umask 007 and under 022, gave byte-identical archives.
+`v3.0.1`, cloned under umask 007 and under 022, gave byte-identical archives.
 
 ## What the Dockerfile does to stay reproducible
 
@@ -98,7 +98,7 @@ commit, and 2.1.0 reproduces only under the umask it was released from. From
 
 ## What is verified, and what is not
 
-Two clean two-platform builds of the `v3.0.0` tag, from fresh clones under umask 007 and under 022, gave the same index digest, which covers both platform manifests, and the two OCI archives were byte-for-byte identical. Both ran on the maintainer's machine, so no second, independent builder has reproduced it yet. A build on another machine would remove that single point.
+Two clean two-platform builds of the `v3.0.1` tag, from fresh clones under umask 007 and under 022, gave the same index digest, which covers both platform manifests, and the two OCI archives were byte-for-byte identical. Both ran on the maintainer's machine, so no second, independent builder has reproduced it yet. A build on another machine would remove that single point.
 
 The arm64 half was built under qemu emulation on an amd64 host. The arm64 image was run in a full-system arm64 VM, where it came up healthy and served over Tor. It has not run on real ARM hardware.
 

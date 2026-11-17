@@ -9,18 +9,18 @@ There are two independent things you can verify: that the image was **signed by 
 The image is published to two registries:
 
 ```bash
-docker pull sambent.dev/sam/hiddenforge:3.0.0   # the maintainer's own registry
-docker pull doingfedtime/hiddenforge:3.0.0      # Docker Hub
+docker pull sambent.dev/sam/hiddenforge:3.0.1   # the maintainer's own registry
+docker pull doingfedtime/hiddenforge:3.0.1      # Docker Hub
 ```
 
-Both serve the identical index (`sha256:5024c341017525b404882e4501c0181eeaddefa3ebab791129a4bb8c893b895b` for 3.0.0, covering `linux/amd64` and `linux/arm64`), and the signature below verifies either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
+Both serve the identical index (`sha256:a267ae01f604b0c5a6a125972cb6d92ccfdb9a9f8e9240ab709108baafc09b76` for 3.0.1, covering `linux/amd64` and `linux/arm64`), and the signature below verifies either one. If they ever disagree, that is exactly the kind of thing this page exists to catch: stop and ask.
 
 The digest, not the tag, is what the signatures are over. Check which digest you received:
 
 ```bash
-skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:3.0.0 | sha256sum
+skopeo inspect --raw docker://sambent.dev/sam/hiddenforge:3.0.1 | sha256sum
 # or
-docker buildx imagetools inspect sambent.dev/sam/hiddenforge:3.0.0 | head -3
+docker buildx imagetools inspect sambent.dev/sam/hiddenforge:3.0.1 | head -3
 ```
 
 It must equal the contents of `signatures/hiddenforge.digest` on master in the [code repository](https://sambent.dev/sam/HiddenForge) (`sha256sum` prints the bare hex; the file has a `sha256:` prefix).
@@ -35,18 +35,18 @@ The `hiddenforge` CLI (`scripts/hiddenforge` in the repository, Python 3.10 or l
 
 ```bash
 git clone https://sambent.dev/sam/HiddenForge.git && cd HiddenForge
-scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:3.0.0 --allow-pq-only --json
+scripts/hiddenforge verify-image sambent.dev/sam/hiddenforge:3.0.1 --allow-pq-only --json
 ```
 
 It reads the registry digest with `skopeo`, so install that first; without it the check fails with "could not resolve registry digest". `--skip-registry` checks the signatures alone.
 
 If you pin the image by digest (`sambent.dev/sam/hiddenforge@sha256:...`), the CLI compares that digest with the signed digest on every run, including with `--skip-registry`, and refuses a reference pinned to any other digest. Before 3.0.0, `--skip-registry` ignored the digest after the `@` and answered `ok`.
 
-**Verify from master, not from the tag.** `signatures/` on master holds the latest release's signatures. A release's signatures are committed *after* its tag (the digest depends on the tagged commit), so a checkout of a tag carries the release before it: `v3.0.0` still holds the 2.1.6 signature files, which do not match the 3.0.0 digest. That mismatch means "look on master", not "tampered with". To verify an older release, check out the commit that added its signatures (`git log -- signatures/hiddenforge.digest`), not its tag.
+**Verify from master, not from the tag.** `signatures/` on master holds the latest release's signatures. A release's signatures are committed *after* its tag (the digest depends on the tagged commit), so a checkout of a tag carries the release before it: `v3.0.1` still holds the 3.0.0 signature files, which do not match the 3.0.1 digest. That mismatch means "look on master", not "tampered with". To verify an older release, check out the commit that added its signatures (`git log -- signatures/hiddenforge.digest`), not its tag.
 
 It verifies against release keys **pinned inside the CLI**, never against keys it finds in the `signatures/` folder, and it fails (exit 1) if either half of the signature cannot be checked, unless you accept that explicitly: `--allow-classical-only` when the post-quantum half is missing, `--allow-pq-only` when the hardware half is. Either way the result says `complete: false`. A signature that is present but wrong is never excused.
 
-> **3.0.0 and 2.1.0 to 2.1.6 are signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for them, so verify with `--allow-pq-only` (the result says `complete: false`) and use the ML-DSA check below. A hardware signature may be added later over the same digest, which would not need a new image. The signing key is a file on the maintainer's workstation, so for these releases the reproducible build below is the second check: do not rely on the signature alone.
+> **3.0.0, 3.0.1 and 2.1.0 to 2.1.6 are signed with ML-DSA-65 only.** There is no `hiddenforge.digest.sig` for them, so verify with `--allow-pq-only` (the result says `complete: false`) and use the ML-DSA check below. A hardware signature may be added later over the same digest, which would not need a new image. The signing key is a file on the maintainer's workstation, so for these releases the reproducible build below is the second check: do not rely on the signature alone.
 
 ### Check the keys first
 
@@ -79,7 +79,7 @@ It prints `Signature Verified Successfully`.
 
 ### Hardware key (YubiKey / SSH-FIDO2)
 
-This signature is made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk. 3.0.0 does not carry one (`hiddenforge.digest.sig` is not published for it; see the note above). When a release does, check it with:
+This signature is made by a physical security key, so it can't be produced by software alone, not even by someone who has stolen the maintainer's disk. 3.0.1 does not carry one (`hiddenforge.digest.sig` is not published for it; see the note above). When a release does, check it with:
 
 ```bash
 ssh-keygen -Y verify \
