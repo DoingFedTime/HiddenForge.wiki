@@ -14,12 +14,11 @@ any service or port that was skipped. If you need Tor's own log, remove the
 `logging:` block from the tor service for the duration of the debugging session,
 recreate the container, and put it back afterwards.
 
-The image has no shell, so `docker exec <container> sh` does not work, and neither
-does `cat` on arbitrary files. What does work inside the container:
-`hiddenforge show` and `hiddenforge doctor`, `cat` of a service's `hostname`,
-`/etc/tor/torrc` and `/var/lib/tor/dropped-mappings`, and the healthcheck
-(`su-exec tor python3 /usr/local/bin/healthcheck.py --json`). Any other command
-is refused with exit 127 and a message pointing to `hiddenforge <command>`.
+The image has no shell, no Python and no `cat`, so `docker exec <container> sh`
+does not work. Every command inside the container is `hiddenforge <command>`:
+`hiddenforge show --name <service>` for the address, `hiddenforge healthcheck --json`
+for the health state, `hiddenforge inspect --json` for the torrc Tor runs with and
+any dropped mappings, and `hiddenforge doctor --keys-only` for the key volume.
 
 ## My address isn't up yet
 
@@ -128,7 +127,6 @@ enter the tor-owned key directory. Read the address as the tor user:
 
 ```bash
 podman exec <container> hiddenforge show --name myapp
-podman exec <container> su-exec tor cat /var/lib/tor/hidden_service/myapp/hostname
 ```
 
 or run `hiddenforge show --container tor --keys ./tor-keys --name myapp` on the

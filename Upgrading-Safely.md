@@ -6,11 +6,11 @@ Moving to a new version of HiddenForge keeps your `.onion` address, as long as y
 
 Back up your key folder if you haven't lately. An upgrade shouldn't lose it, but a backup costs nothing and the address is irreplaceable. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).
 
-## Upgrading from 2.1.x to 3.0.0
+## Upgrading from 2.1.x or 3.0.x
 
-From any 2.1.x release nothing else is needed: pull the new image and recreate the container with the same compose file, the same key folder and the same `*_TOR_SERVICE_HOSTS` lines. The address stays the same. Upgrading a 2.1.6 volume to 3.0.0 and rolling it back were both tested with the same key.
+From any 2.1.x or 3.0.x release nothing else is needed: pull the new image and recreate the container with the same compose file, the same key folder and the same `*_TOR_SERVICE_HOSTS` lines. The address stays the same, and the healthcheck your compose file already declares keeps working. Upgrading a 2.1.6 volume and rolling it back were both tested with the same key.
 
-What changed is inside the image: it has no shell and no Python. Commands 2.x ran inside the container (the healthcheck, `cat` of the hostname, `su-exec tor ...`, `hiddenforge ...`) still answer in the forms 2.x used. Anything else, such as `docker exec <container> sh`, is refused with a message pointing to `hiddenforge <command>`. Use `hiddenforge status`, `doctor` and `show` instead. The 3.0 options (`setup --no-root`, `setup --encrypt-keys`, `client-auth`, full vanguards) are all off until you turn them on. See [The hiddenforge CLI](The-hiddenforge-CLI). If you are on 2.0.4, read the README's section on upgrading from 2.0.4 first.
+What changed is inside the image: it has no shell, no Python and no `cat`. Every command inside the container is `hiddenforge <command>`. If a script of yours reads the address with `cat` inside the container, change it to `hiddenforge show --name <service>`, or read `<service>.onion` in your key folder on the host. Anything else, such as `docker exec <container> sh`, is refused with a message pointing to `hiddenforge <command>`. The 3.0 options (`setup --no-root`, `setup --encrypt-keys`, `client-auth`, full vanguards) are all off until you turn them on. See [The hiddenforge CLI](The-hiddenforge-CLI). If you are on 2.0.4, read the README's section on upgrading from 2.0.4 first.
 
 ## The upgrade
 

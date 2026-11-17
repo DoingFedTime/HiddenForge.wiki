@@ -45,10 +45,10 @@ hiddenforge show --keys ./tor-keys --name blog
 hiddenforge show --keys ./tor-keys --name admin
 ```
 
-Without `--name`, `show` prints every service it can find in the key folder; if it cannot list them, it asks for `--name`. The container can also be asked directly (under rootless Podman, add `su-exec tor` before `cat`):
+Without `--name`, `show` prints every service it can find in the key folder; if it cannot list them, it asks for `--name`. The container can also be asked directly:
 
 ```bash
-docker compose exec tor cat /var/lib/tor/hidden_service/blog/hostname
+docker compose exec tor hiddenforge show --name blog
 ```
 
 The folder name comes from the variable prefix, lowercased with underscores turned into hyphens. `BLOG` becomes `blog`, and `MY_ADMIN` would become `my-admin`.

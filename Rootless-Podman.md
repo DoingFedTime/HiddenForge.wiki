@@ -25,7 +25,7 @@ mkdir -p ./tor-keys
 $COMPOSE -p hiddenforge -f podman-compose.yml up -d
 
 # Read the .onion address once Tor bootstraps (usually under a minute, up to ~6 on a slow connection)
-$COMPOSE -p hiddenforge -f podman-compose.yml exec tor su-exec tor cat /var/lib/tor/hidden_service/myapp/hostname
+$COMPOSE -p hiddenforge -f podman-compose.yml exec tor hiddenforge show --name myapp
 ```
 
 Confirm the setup is rootless:
@@ -47,19 +47,15 @@ Measured on stock Ubuntu 24.04 (Podman 4.9.3, `docker-compose-v2` 2.40.3, no Doc
 
 The reason for `always` is a measured failure. On Ubuntu 24.04 with real reboots, the same stack with `restart: unless-stopped` left both containers stopped. With `always` it came back ready on the same address. The Docker file keeps `unless-stopped`, and three real reboots on Docker each came back by themselves.
 
-## Reading the address: `su-exec tor`
-
-Under Podman the address is read as the `tor` user:
+## Reading the address
 
 ```bash
-$COMPOSE -p hiddenforge -f podman-compose.yml exec tor su-exec tor cat /var/lib/tor/hidden_service/myapp/hostname
+$COMPOSE -p hiddenforge -f podman-compose.yml exec tor hiddenforge show --name myapp
 ```
 
-The Podman file drops `DAC_OVERRIDE`, so the root user that `exec` gives you cannot traverse the 0700 tor-owned data directory. Reading it as `tor` is the correct way. If you hit "Permission denied", do not add `DAC_OVERRIDE` back and do not loosen the key directory.
+The Podman file drops `DAC_OVERRIDE`, so the root user that `exec` gives you cannot traverse the 0700 tor-owned data directory. `hiddenforge show`, `hiddenforge doctor` and `hiddenforge healthcheck` switch to the tor user for the read by themselves. If you hit "Permission denied", do not add `DAC_OVERRIDE` back and do not loosen the key directory.
 
-The in-image CLI does the switch for you: `podman exec <container> hiddenforge show --name myapp` and `hiddenforge doctor` work as root, because the program reads the key directory as the tor user. Only `cat` needs `su-exec tor`.
-
-The key directory belongs to a subuid inside the user namespace, so the host cannot read it directly. Tor writes `hostname` as `tor` with mode 0600, and the supervisor reads it as the tor user and writes `<name>.onion` into your key volume. That file is world-readable, so `hiddenforge show --keys ./tor-keys --name myapp` works from the host once the address is published. (2.1.x never wrote this file under the shipped Podman file, so `show` needed `--container` there, and `show` or `doctor` as root in the container failed with a Python traceback.) Until then `show` exits 4:
+The key directory belongs to a subuid inside the user namespace, so the host cannot read it directly. Tor writes `hostname` as `tor` with mode 0600, and the supervisor reads it as the tor user and writes `<name>.onion` into your key volume. That file is world-readable, so `hiddenforge show --keys ./tor-keys --name myapp` works from the host once the address is published. Until then `show` exits 4:
 
 ```console
 $ hiddenforge show --keys ./tor-keys --name myapp --json
@@ -108,7 +104,7 @@ Workarounds: bring the stack up with `--podman-run-args="--pids-limit=256"` (it 
 
 ```bash
 podman-compose -f podman-compose.yml up -d
-podman-compose -f podman-compose.yml exec tor su-exec tor cat /var/lib/tor/hidden_service/myapp/hostname
+podman-compose -f podman-compose.yml exec tor hiddenforge show --name myapp
 ```
 
 ## Other differences from the Docker file

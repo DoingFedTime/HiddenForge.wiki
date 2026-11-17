@@ -46,7 +46,7 @@ Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key; 3.0.0 
 The maintainer's own registry at `sambent.dev/sam/hiddenforge`, and Docker Hub at `doingfedtime/hiddenforge`. Both serve the identical digest: for 3.0.0 the index `sha256:5024c341017525b404882e4501c0181eeaddefa3ebab791129a4bb8c893b895b`, covering linux/amd64 and linux/arm64.
 
 **Can I get a shell in the container?**
-No. The 3.0.0 image holds Tor, its libraries, the `hiddenforge` program and the vanity generator, on Docker's minimal `static` base, and nothing to run a shell with. `docker exec <container> sh` is refused with a message pointing to `hiddenforge <command>`. The commands the 2.x docs showed (`su-exec tor cat ...`, `hiddenforge ...`, the healthcheck) still work. See [What Changed in 3.0.0](What-Changed-in-3.0.0).
+No. The image holds Tor, its libraries, the `hiddenforge` program and the vanity generator, on Docker's minimal `static` base, and nothing to run a shell with. `docker exec <container> sh` is refused with a message pointing to `hiddenforge <command>`. Every command inside the container is `hiddenforge <command>`; see [The hiddenforge CLI](The-hiddenforge-CLI).
 
 **Can I keep the service key encrypted on disk?**
 Yes, opt in with `hiddenforge setup --encrypt-keys`. The key is sealed on the volume (AES-256-GCM, scrypt) and decrypted into memory at each start. It protects a volume, disk or backup taken while the service is stopped, not a running host or a passphrase kept beside the volume. `hiddenforge unseal-keys` turns it off again.

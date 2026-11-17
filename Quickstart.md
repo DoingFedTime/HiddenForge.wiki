@@ -50,18 +50,15 @@ The prefix (`MYAPP`) becomes your service's folder name, lowercased with undersc
 docker compose up -d
 ```
 
-Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. On a fast connection that took under a minute in the release tests; on a slow one allow up to six minutes, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is reachable, not just running. Later restarts start Tor from scratch too (its state is not kept), so allow from tens of seconds to a few minutes.
+Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. On a fast connection that took under a minute in the release tests; on a slow one allow up to six minutes, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is reachable, not just running. Later restarts fetch the relay list again too (Tor keeps only its chosen entry guards across restarts), so allow from tens of seconds to a few minutes.
 
 ## 4. Get your address
 
 ```bash
-docker compose exec tor cat /var/lib/tor/hidden_service/mysite/hostname
+docker compose exec tor hiddenforge show --name mysite
 ```
 
-On rootless Podman, read it as the `tor` user instead (see [Rootless Podman](Rootless-Podman) for why):
-`... exec tor su-exec tor cat /var/lib/tor/hidden_service/mysite/hostname`.
-
-That prints your `.onion`. Open it in Tor Browser and you should see your backend. `hiddenforge show --keys ./tor-keys --name mysite` also prints it from the host.
+That prints your `.onion`. It works the same way on rootless Podman. Open it in Tor Browser and you should see your backend. `hiddenforge show --keys ./tor-keys --name mysite` also prints it from the host.
 
 If it isn't up yet, give it another minute and try again. If it still isn't working after a few minutes, see [Troubleshooting](Troubleshooting).
 
