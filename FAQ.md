@@ -40,10 +40,10 @@ Your service still works on Tor's built-in vanguards-lite protection. It's degra
 It's a strong default, but guard protection is Tor's vanguards-lite, which pins no layer-3 guards. For a long-lived, high-risk service 3.0 offers full vanguards as an opt-in (`HIDDENFORGE_VANGUARDS: full`, which requires `TOR_SANDBOX: "0"`, so it gives up Tor's own seccomp sandbox). Read the "limits" section of [The Security Model](Security-Model) before betting something serious on it.
 
 **How do I know the image is really yours and not tampered with?**
-Verify the signatures (post-quantum ML-DSA-65 and a YubiKey hardware key; 3.0.x and 2.1.0 to 2.1.6 publish only the ML-DSA half, so `hiddenforge verify-image` needs `--allow-pq-only` and reports `complete: false`) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
+Verify the signatures (post-quantum ML-DSA-87 and ML-DSA-65, and a YubiKey hardware key; 3.0.x and 2.1.0 to 2.1.6 publish only the ML-DSA half, so `hiddenforge verify-image` needs `--allow-pq-only` and reports `complete: false`) and, if you want, reproduce the build yourself. See [Verifying the Image](Verifying-the-Image).
 
 **Where does it get published?**
-The maintainer's own registry at `sambent.dev/sam/hiddenforge`, and Docker Hub at `doingfedtime/hiddenforge`. Both serve the identical digest: for 3.0.1 the index `sha256:a267ae01f604b0c5a6a125972cb6d92ccfdb9a9f8e9240ab709108baafc09b76`, covering linux/amd64 and linux/arm64.
+The maintainer's own registry at `sambent.dev/sam/hiddenforge`, and Docker Hub at `doingfedtime/hiddenforge`. Both serve the identical digest: for 3.0.2 the index `sha256:075ec87627abb1ad938b145741e0e77953cebf27a9a228fc8ac9a442067871ec`, covering linux/amd64 and linux/arm64.
 
 **Can I get a shell in the container?**
 No. The image holds Tor, its libraries, the `hiddenforge` program and the vanity generator, on Docker's minimal `static` base, and nothing to run a shell with. `docker exec <container> sh` is refused with a message pointing to `hiddenforge <command>`. Every command inside the container is `hiddenforge <command>`; see [The hiddenforge CLI](The-hiddenforge-CLI).
