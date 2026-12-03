@@ -10,7 +10,7 @@ No. Point it at your app with one environment variable and it handles the Tor si
 Both. There's a compose file for each. Rootless Podman needs slightly different capabilities, which the Podman compose file already sets. Two things are Podman-specific, and the README's Podman section walks through both: run it with Docker Compose on the Podman socket (the only way every resource limit is applied), and enable linger plus `podman-restart.service` once, or it won't come back after a reboot.
 
 **How long until my address is live?**
-Usually under a minute on a fast connection, up to six minutes on a slow one. Tor has to bootstrap fully and publish the service. The container reports "healthy" only when it's reachable, so wait for that.
+Usually under a minute; on a slow network it can take several minutes. Tor has to bootstrap fully and publish the service. The container reports "healthy" only when it's reachable, so wait for that.
 
 **Can I choose my `.onion` address?**
 Yes, optionally. The image ships a vanity-prefix generator (`hiddenforge vanity --prefix PREFIX --keys DIR`, or run the image with `vanity --prefix PREFIX --out DIR`); generate the key offline and put it in your key folder before first start. See [Backing Up Your Onion Address](Backing-Up-Your-Onion-Address).

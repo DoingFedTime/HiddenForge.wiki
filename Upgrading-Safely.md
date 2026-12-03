@@ -36,7 +36,7 @@ Your key folder is a mounted volume, so the new container starts with the same k
 hiddenforge show --keys ./tor-keys --name mysite
 ```
 
-5. **Wait until it reports ready**, then confirm the address loads in Tor Browser. Tor starts from scratch on every restart (its state is not kept), so allow from tens of seconds to a few minutes; `hiddenforge status --container tor --keys ./tor-keys` says when it is ready and, if not, why.
+5. **Wait until it reports ready**, then confirm the address loads in Tor Browser. Tor restarts with its entry guards (kept in `tor-state`) and fetches the relay list again, so allow tens of seconds to a few minutes; `hiddenforge status --container tor --keys ./tor-keys` says when it is ready and, if not, why.
 
 ## Why your address survives
 

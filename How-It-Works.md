@@ -47,7 +47,7 @@ Docker's health check doesn't just ask "is Tor running?" A running-but-stuck Tor
 - Tor has uploaded each service's descriptor to the network (clients find a service through it; without the upload a client cannot reach it, even with introduction points up);
 - the guard monitors (reported as Vanguards) are running.
 
-That's why "healthy" can take a few minutes on first boot, and why it means something real when it arrives. `hiddenforge status` reports the same verdict, with the reason when it's not ready.
+That's why "healthy" is usually under a minute on first boot and can take several minutes on a slow network, and why it means something real when it arrives. `hiddenforge status` reports the same verdict, with the reason when it's not ready.
 
 ## The moving parts, named
 

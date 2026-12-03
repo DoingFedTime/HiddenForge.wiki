@@ -27,7 +27,7 @@ any dropped mappings, and `hiddenforge doctor --keys-only` for the key volume.
 100%, build circuits, and establish introduction points before the address is
 published, and fetching the network's relay descriptors can take several
 minutes on a slow link. `hiddenforge status --json` says what it is waiting for
-(for example `bootstrap not at 100%`). On a slow connection give it up to six minutes before worrying.
+(for example `bootstrap not at 100%`). On a slow network it can take several minutes.
 
 "Healthy" means more than "running": bootstrapped, a circuit built, introduction
 points established and the descriptor uploaded for every service, and the

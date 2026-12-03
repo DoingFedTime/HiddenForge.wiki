@@ -50,7 +50,7 @@ The prefix (`MYAPP`) becomes your service's folder name, lowercased with undersc
 docker compose up -d
 ```
 
-Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. On a fast connection that took under a minute in the release tests; on a slow one allow up to six minutes, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is reachable, not just running. Later restarts fetch the relay list again too (Tor keeps only its chosen entry guards across restarts), so allow from tens of seconds to a few minutes.
+Tor has to connect to the network, bootstrap to 100%, build a circuit, and publish your service. It is usually under a minute; on a slow network it can take several minutes, depending on how fast Tor fetches the network's relay list. The container reports itself "healthy" only once it is reachable, not just running. Later restarts fetch the relay list again too (Tor keeps only its chosen entry guards across restarts), so allow from tens of seconds to a few minutes.
 
 ## 4. Get your address
 

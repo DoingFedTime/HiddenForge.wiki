@@ -24,7 +24,7 @@ COMPOSE=/usr/libexec/docker/cli-plugins/docker-compose
 mkdir -p ./tor-keys
 $COMPOSE -p hiddenforge -f podman-compose.yml up -d
 
-# Read the .onion address once Tor bootstraps (usually under a minute, up to ~6 on a slow connection)
+# Read the .onion address once Tor bootstraps (usually under a minute; on a slow network it can take several minutes)
 $COMPOSE -p hiddenforge -f podman-compose.yml exec tor hiddenforge show --name myapp
 ```
 
@@ -35,7 +35,7 @@ podman info --format '{{.Host.Security.Rootless}}'
 # Expected output: true
 ```
 
-Measured on stock Ubuntu 24.04 (Podman 4.9.3, `docker-compose-v2` 2.40.3, no Docker engine): the service reached ready, `pids.max` was 256, `memory.swap.max` was 0, and DNS was isolated. With Tor killed, the container restarted with the same address and served HTTP 200 over Tor. After a real reboot it came back ready with the same address.
+Measured on 2.1.x on stock Ubuntu 24.04 (Podman 4.9.3, `docker-compose-v2` 2.40.3, no Docker engine): the service reached ready, `pids.max` was 256, `memory.swap.max` was 0, and DNS was isolated. With Tor killed, the container restarted with the same address and served HTTP 200 over Tor. After a real reboot it came back ready with the same address. These tests were run on 2.1.x and have not been repeated on 3.0.
 
 ## Surviving a reboot
 
@@ -45,7 +45,7 @@ Measured on stock Ubuntu 24.04 (Podman 4.9.3, `docker-compose-v2` 2.40.3, no Doc
 | `loginctl enable-linger $USER` | Lets your user services run with no login session. |
 | `systemctl --user enable podman-restart.service` | The unit that runs `podman start --all --filter restart-policy=always` at boot. |
 
-The reason for `always` is a measured failure. On Ubuntu 24.04 with real reboots, the same stack with `restart: unless-stopped` left both containers stopped. With `always` it came back ready on the same address. The Docker file keeps `unless-stopped`, and three real reboots on Docker each came back by themselves.
+The reason for `always` is a measured failure. On Ubuntu 24.04 with real reboots on 2.1.x, the same stack with `restart: unless-stopped` left both containers stopped. With `always` it came back ready on the same address. The Docker file keeps `unless-stopped`, and three real reboots on Docker (also on 2.1.x) each came back by themselves.
 
 ## Reading the address
 
