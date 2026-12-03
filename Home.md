@@ -10,9 +10,12 @@ It ships with the safety settings already turned on: Tor's guard protection (van
 - **[Quickstart](Quickstart)**: get a working `.onion` in a few minutes.
 - **[How It Works](How-It-Works)**: what happens from container start to a live address.
 - **[What Changed in 3.0.2](What-Changed-in-3.0.2)**: the current release: Tor 0.4.9.18, OpenSSL 3.5.10, ML-DSA-87 signing, and command line fixes for Podman and for several stacks.
+
+## Older releases
+
 - **[What Changed in 3.0.1](What-Changed-in-3.0.1)**: entry guards kept across restarts, the per-visitor circuit ID, and one command set in the container.
 - **[What Changed in 3.0.0](What-Changed-in-3.0.0)**: upgrading from 2.1.x (nothing to do).
-- **[What Changed from 2.1.1 to 2.1.6](What-Changed-in-2.1.1-and-2.1.2)**: the last 2.1.x releases, and upgrading from 2.1.0.
+- **[What Changed from 2.1.1 to 2.1.6](What-Changed-in-2.1.1-to-2.1.6)**: the last 2.1.x releases, and upgrading from 2.1.0.
 - **[What Changed in 2.1.0](What-Changed-in-2.1.0)**: upgrading from 2.0.4, and what to change in your compose file.
 
 ## Going deeper
