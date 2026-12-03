@@ -14,8 +14,9 @@ any service or port that was skipped. If you need Tor's own log, remove the
 `logging:` block from the tor service for the duration of the debugging session,
 recreate the container, and put it back afterwards.
 
-The image has no shell, no Python and no `cat`, so `docker exec <container> sh`
-does not work. Every command inside the container is `hiddenforge <command>`:
+The image holds only Tor, its libraries, the `hiddenforge` binary and the vanity
+generator, so `docker exec <container> sh` fails with "executable file not
+found". Every command inside the container is `hiddenforge <command>`:
 `hiddenforge show --name <service>` for the address, `hiddenforge healthcheck --json`
 for the health state, `hiddenforge inspect --json` for the torrc Tor runs with and
 any dropped mappings, and `hiddenforge doctor --keys-only` for the key volume.

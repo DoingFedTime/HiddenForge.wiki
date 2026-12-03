@@ -24,7 +24,9 @@ The full record is in the [CHANGELOG](https://sambent.dev/sam/HiddenForge/src/br
 
 ## What you have to do
 
-Usually nothing. Pull the new image and recreate the container. The one visible difference is that a command which is not one the 2.x docs showed, such as `docker exec <container> sh`, is refused with a message pointing to `hiddenforge <command>`. The forms the 2.x docs did show still answer: `su-exec tor cat ...`, `hiddenforge ...` and the healthcheck the shipped Docker compose file runs.
+3.0.1 changed the in-container commands; see [What Changed in 3.0.1](What-Changed-in-3.0.1).
+
+Usually nothing. Pull the new image and recreate the container. The one visible difference is that `docker exec <container> sh` fails with "executable file not found", because the image has no shell. Use `hiddenforge <command>`. `hiddenforge ...` and the healthcheck the shipped Docker compose file runs answer as before.
 
 ## Opt-in features
 

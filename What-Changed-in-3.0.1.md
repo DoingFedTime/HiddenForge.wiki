@@ -40,7 +40,7 @@ limit_req_zone $proxy_protocol_addr zone=percircuit:10m rate=5r/s;
 
 ## Every command in the container is `hiddenforge <command>`
 
-The image has no shell, no Python and no `cat`. 3.0.0 still answered a set of older commands; 3.0.1 does not.
+The image holds only Tor, its libraries, the `hiddenforge` binary and the vanity generator. 3.0.0 still answered a set of older commands; 3.0.1 does not.
 
 | Instead of | Use |
 |---|---|
@@ -49,7 +49,7 @@ The image has no shell, no Python and no `cat`. 3.0.0 still answered a set of ol
 | `python3 /usr/local/bin/healthcheck.py --json` | `hiddenforge healthcheck --json` |
 | `cat /etc/tor/torrc`, `cat /var/lib/tor/dropped-mappings` | `hiddenforge inspect --json` |
 
-The one old command kept is the healthcheck existing compose files declare, `su-exec tor python3 /usr/local/bin/healthcheck.py`. It runs the native healthcheck. Anything else is refused with exit 127 and a message pointing to `hiddenforge <command>`.
+The one old command kept is the healthcheck existing compose files declare, `su-exec tor python3 /usr/local/bin/healthcheck.py`. It runs the native healthcheck. Any other `su-exec` form is refused with exit 127 and a message pointing to `hiddenforge <command>`, and `docker exec <container> sh` fails with the engine's "executable file not found".
 
 If a script of yours reads the address with `cat` inside the container, change it to `hiddenforge show --name <service>`. A `deploy.sh` written by an earlier `hiddenforge setup` waits for the address that way, so run `hiddenforge setup` again before reusing it.
 
