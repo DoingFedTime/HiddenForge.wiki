@@ -9,7 +9,7 @@ The core promise is **network-layer location privacy**: nobody who watches the c
 ## The layers
 
 ### Your backend is unreachable
-Your app runs on an internal-only network. It has no route to the internet and publishes no ports, so it can't be scanned or connected to from outside. The only thing that can reach it is Tor, running alongside it. Even if someone knew your app existed, they'd have nowhere to knock.
+Your app runs on an internal-only network. It has no route to the internet and publishes no ports, so nothing outside the host can address it directly. The only thing that reaches it is Tor, running alongside it, so there is no route to your backend except through Tor.
 
 ### Tor runs unprivileged and sandboxed
 By default the container starts as root, only to hand the key folder to the `tor` user and write the config. Tor, the upload watcher and the guard monitors then run as the unprivileged `tor` user (uid 100) with no capabilities at all. The supervisor (PID 1) stays root but keeps at most three capabilities (two with the shipped Podman file), enough to publish the address file and start `tor`-user children, and it holds no `CAP_KILL`; the measured set is `CapEff 0xc2` under Docker and `0xc0` under rootless Podman. If you can hand the key folder to uid 100 yourself, `hiddenforge setup --no-root` starts the container as uid 100 with no capabilities, and nothing ever runs as root.

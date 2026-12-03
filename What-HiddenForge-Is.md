@@ -2,7 +2,7 @@
 
 ## The short version
 
-HiddenForge is a container that turns any web app you already have into a Tor onion service. You run it next to your app, and it publishes a `.onion` address that people reach through the Tor network. Your app itself never opens a port to the internet, so there is nothing to scan, nothing to connect to directly, and nothing that reveals where the server lives.
+HiddenForge is a container that turns any web app you already have into a Tor onion service. You run it next to your app, and it publishes a `.onion` address that people reach through the Tor network. Your app never opens a port to the internet, so it is reached only through Tor.
 
 ## The problem it solves
 

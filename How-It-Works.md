@@ -56,4 +56,4 @@ That's why "healthy" is usually under a minute on first boot and can take severa
 - **The control socket** is a private Unix socket Tor exposes so the guard monitors, the upload watcher and the health check can talk to it. It's protected by file permissions, not a password, and only the `tor` user can reach it.
 - **Your backend** is your actual app, on an internal network with no way out to the internet and no way in from it.
 
-That's the whole machine. Nothing on the internet reaches your backend except through Tor, nothing reaches Tor's control except the `tor` user, and nothing learns where any of it lives.
+That's the whole machine. There is no route to your backend except through Tor, and only the `tor` user can reach Tor's control socket.
