@@ -1,6 +1,6 @@
 # The hiddenforge CLI
 
-`hiddenforge` is the operator tool, introduced in 2.1.0; this page describes 3.0.1. It writes a compose fragment for you, prints your `.onion`, reports whether the service is reachable, audits the running container's hardening, handles key backups, and manages key encryption at rest and client authorization. Most of it is also built into the image, so it runs with `docker run` too.
+`hiddenforge` is the operator tool, introduced in 2.1.0; this page describes 3.0.2. It writes a compose fragment for you, prints your `.onion`, reports whether the service is reachable, audits the running container's hardening, handles key backups, and manages key encryption at rest and client authorization. Most of it is also built into the image, so it runs with `docker run` too.
 
 ## Install
 
@@ -27,9 +27,9 @@ Every subcommand accepts `--json`. The list below is the `commands` array in `ma
 | `setup` | Writes four files into `--out`: `compose.service.yml` (the fragment), `deploy.sh`, `README.txt` and `hiddenforge.json`. Touches none of your files. | `--backend host:port`, `--name` [`myapp`], `--out` / `-o` [`./hiddenforge-deploy`], `--onion-port` [`80`], `--service` / `--services` (multi-service), `--image`, `--keys` [`./tor-keys`], `--container` [`tor`], `--runtime docker\|podman` [`docker`], `--no-root`, `--encrypt-keys`, `--passphrase-file` [`./key-passphrase.txt`], `--force`, `--non-interactive` |
 | `info` | Prints the machine contract (`manifest.json`). | `--json` |
 | `version` | Prints name, version and contract version. | `--json` |
-| `show` | Prints the `.onion` address(es). | `--keys`, `--name`, `--container` (asks the container, as the tor user, for an address the host cannot read) |
-| `status` | Reports container, Tor and hidden-service readiness. | `--container` [`tor`], `--keys` |
-| `doctor` | Checks the hardening of the running container. | `--container` [`tor`], `--keys`, `--keys-only` (skip `docker inspect`, check key files only) |
+| `show` | Prints the `.onion` address(es). | `--keys`, `--name`, `--container` (asks the container, as the tor user, for an address the host cannot read; when `./tor-keys` does not exist, it reads the key directory that container mounts) |
+| `status` | Reports container, Tor and hidden-service readiness. | `--container` [`tor`] (a container name or a compose service), `--keys` |
+| `doctor` | Checks the hardening of the running container. | `--container` [`tor`] (a container name or a compose service), `--keys`, `--keys-only` (skip `docker inspect`, check key files only) |
 | `vanity` | Brute-forces a vanity `.onion` prefix with the generator inside the image. | `--prefix` (required), `--name` [`myapp`], `--keys`, `--threads` [`0`], `--bench`, `--seconds` [`5`], `--force`, `--image` |
 | `backup` | Encrypted offline backup of the key volume. | `--keys`, `--out` (required), `--tool age\|gpg\|openssl`, `--passphrase-file`, `--require-aead` |
 | `restore` | Restores a backup. | `--keys`, `--input` (required), `--tool`, `--passphrase-file`, `--force` |
@@ -52,7 +52,12 @@ Some flag notes that the table cannot hold:
 - `unseal-keys` checks that the restored key reads back as the sealed one before it removes the sealed copy. Afterwards remove `HIDDENFORGE_KEY_PASSPHRASE_FILE` and the passphrase secret from the compose file, or the key is sealed again at the next start.
 - `vanity --bench` prints how long a prefix is expected to take on this machine, using `--seconds` of measurement, and generates nothing. `vanity` runs with no network.
 - `sbom` runs on the host. It drives a digest-pinned syft container through the Docker socket, which the HiddenForge image deliberately does not have.
-- `verify-image` checks against pinned keys, never against keys found beside the signatures. It refuses when either half of the hybrid signature is missing; `--allow-classical-only` accepts a missing ML-DSA half and `--allow-pq-only` a missing SSH-FIDO2 half, both reported as `complete: false`, and an image with neither signature verified is refused even with both. A reference pinned by digest (`repo@sha256:...`) is compared with the signed digest on every run, with or without `--skip-registry`. See [Verifying the Image](Verifying-the-Image).
+- **Which stack `status`, `show` and `doctor` use.** `--container` takes a container name or a compose service name, and the CLI asks both Docker and Podman for it (`HIDDENFORGE_ENGINE=docker` or `podman` pins one, and a note says when the container runs under the other engine). If several containers run that service, the one that belongs to the current directory is used: its project name (from `COMPOSE_PROJECT_NAME`, the `.env` file, the `name:` key of its compose file, or the folder's name) or its working folder, which may be a parent of the folder you are in. If that does not settle it, the command stops with exit 2, lists the candidates with their folders and says to pass `--container <name>` or to `cd` into the stack. A script that runs these commands from another folder while two or more stacks run a `tor` service must pass `--container` with a container's own name. Without `--keys`, `status` and `doctor` read the host side of the key directory that container mounts and say which directory they read; `show` does the same when `--container` is given and `./tor-keys` does not exist, and says to `cd` or pass `--container` or `--keys` when `./tor-keys` does not exist.
+- **Errors for a person.** Without `--json`, a failure prints one `error:` line with the same exit code; a mistyped option prints one `error:` line that names `hiddenforge <command> --help`. With `--json`, a failure is the one JSON document described below, and so is a mistyped option (exit code 2).
+- `unseal-keys` and `client-auth` run the image of the container that mounts the key directory (a running container first, stopped ones count), under the engine that runs it, and say which image they used. `--image` and `HIDDENFORGE_IMAGE` win over that, and the published `:latest` is used only when no container mounts the directory. `vanity` runs in the engine that holds the key directory.
+- `setup` warns on stderr when the backend host is `localhost`, `127.x.x.x` or `::1`: that is the Tor container itself, not your app. The files are still written.
+- `rotate` keeps the key directory's mode, so a container started as root can still enter a key volume owned by the host user (0751).
+- `verify-image` checks against pinned keys, never against keys found beside the signatures. It refuses when either half of the hybrid signature is missing; `--allow-classical-only` accepts a missing ML-DSA half and `--allow-pq-only` a missing SSH-FIDO2 half, both reported as `complete: false`, and an image with neither signature verified is refused even with both. From 3.0.2 it checks every ML-DSA signature in the set (ML-DSA-87 and ML-DSA-65) against its pinned key, requires the ML-DSA-87 one for any release after 3.0.1, and accepts ML-DSA-65 alone only for the releases made before that, which are listed by digest in the CLI. It needs OpenSSL 3.5 or later for the ML-DSA checks; on an older one it prints `NOT VERIFIED` and exits 1. A flag is offered in the message only when there is a verified half for it to accept. A reference pinned by digest (`repo@sha256:...`) is compared with the signed digest on every run, with or without `--skip-registry`. See [Verifying the Image](Verifying-the-Image).
 
 A typical first run:
 
@@ -88,7 +93,7 @@ To poll, call `hiddenforge status --json` and publish nothing until `ready` is t
 | 4 | Not ready yet (`status`: the container exists but is not ready, and `reason` names why; `show`: no address published yet) |
 | 130 | Aborted at a prompt |
 
-`doctor` exits 1 when any check fails and 0 otherwise; `doctor` and `status` exit 2 if the container is not found. Warnings do not change the exit code.
+`doctor` exits 1 when any check fails and 0 otherwise; `doctor` and `status` exit 2 if the container is not found or if the name matches several stacks and the current directory does not pick one. Warnings do not change the exit code.
 
 ## Which subcommands run inside the image
 
@@ -117,13 +122,13 @@ How the dispatch behaves:
 
 | Variable | Effect | Default |
 |---|---|---|
-| `HIDDENFORGE_ENGINE` | Container engine for every inspect, exec and run. Accepts `docker` or `podman`. | `docker` if it is on `PATH`, otherwise `podman` |
+| `HIDDENFORGE_ENGINE` | Pins the container engine for every inspect, exec and run. Accepts `docker` or `podman`. Without it, a container is looked for in Docker and in Podman, and the engine that holds it is used. | `docker` if it is on `PATH`, otherwise `podman`; a container found under the other engine switches to that one |
 | `HIDDENFORGE_IMAGE` | Image used by `setup`, `vanity`, `client-auth` and `unseal-keys`. | `sambent.dev/sam/hiddenforge:latest` |
 | `HIDDENFORGE_KEYS_DIR` | Default for every `--keys` flag except `setup`'s, which always defaults to `./tor-keys`. | `./tor-keys` |
 
 ## What `doctor` checks
 
-`doctor` reads the container's real state (its cgroup and capability set where it can) instead of trusting the compose file. Its checks cover capabilities, `no-new-privileges`, the read-only root, the seccomp profile (a container that still sets `seccomp=unconfined` fails), the process cap, swap, published ports, the log driver, DNS, the generated torrc and key-file modes. A container started in no-root mode (user 100 or `tor`) needs no capabilities at all, so `doctor` treats any granted capability as extra. See [Security Model](Security-Model) for why each setting exists.
+`doctor` reads the container's real state (its cgroup and capability set where it can) instead of trusting the compose file. Its checks cover capabilities, `no-new-privileges`, the read-only root, the seccomp profile (a container that still sets `seccomp=unconfined` fails), the process cap, swap, published ports, the log driver, DNS, the generated torrc and key-file modes. A container started in no-root mode (user 100 or `tor`) needs no capabilities at all, so `doctor` treats any granted capability as extra. It fails a container the engine reports unhealthy (one still starting is a warning) and a key directory the container's tor user cannot enter, and says to run `chmod 751` on it. Whether AppArmor applies is asked of Podman directly (`podman info`) when the engine is Podman, so a stack made by `setup --runtime podman` passes; if Podman cannot be asked, the check warns. See [Security Model](Security-Model) for why each setting exists.
 
 **Restart policy, including systemd.** A container with no engine restart policy normally fails the restart check. If the container carries the `PODMAN_SYSTEMD_UNIT` label, `doctor` checks that unit instead. Whether a unit really brings the container back depends on details doctor cannot read with confidence (its `ExecStart` must use `podman run --replace`, and `RestartPreventExitStatus=`, the start limits and `RestartSec=` must not stop it), so a unit in the right shape is reported as a **warning** naming what to verify: the unit's main process is the container's `conmon` (with `RemainAfterExit=no` and the default `ExitType=main`) and it has `Restart=always`. Verify it once by killing the container (`podman kill <name>`) and watching the unit start it again. A unit in any other shape fails, with the fix: a `Type=forking` unit with `PIDFile=` and `podman run --replace --conmon-pidfile <same path> -d ...`, or a quadlet unit.
 
