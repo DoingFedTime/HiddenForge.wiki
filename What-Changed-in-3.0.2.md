@@ -42,7 +42,7 @@ The 3.0.2 index digest was built three times: two clean builds on one machine (b
 | OpenSSL (`libcrypto3`, `libssl3`) | 3.5.9-r1 | 3.5.10-r2 |
 | `zstd-libs` | 1.5.7-r2 | 1.6.0-r1, used for Tor's directory compression |
 
-OpenSSL 3.5.10 fixes the issues in OpenSSL's advisory of 2026-11-10 (five rated Low by OpenSSL: AES-GCM-SIV, the QUIC client and CMS encryption) and those listed since against 3.5.9. Tor and HiddenForge use none of those code paths, but scanners listed them against 3.0.1. grype reports 0 findings on 3.0.2.
+OpenSSL 3.5.10 fixes the issues in OpenSSL's advisory of 2026-11-10 (five rated Low by OpenSSL: AES-GCM-SIV, the QUIC client and CMS encryption) and those listed since against 3.5.9. Tor and HiddenForge use none of those code paths, but scanners listed them against 3.0.1. 3.0.2 had 0 findings from trivy and grype on 2026-12-03.
 
 ## Command line fixes
 

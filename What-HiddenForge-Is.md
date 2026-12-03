@@ -16,7 +16,7 @@ HiddenForge does that setup for you and gets the hardening right by default. You
 - Your **backend stays private**. It sits on an internal network with no route to the internet and no published ports. Only Tor, running in the same setup, can reach it.
 - **Flood protection on by default**: proof-of-work defenses and intro-point rate limiting, the same mechanisms Tor added to keep busy onion sites reachable under attack.
 - **Guard protection**: Tor's vanguards-lite, pinned on, plus built-in monitors that watch for the attacks that try to discover the guard relays your service uses (a step toward finding the server). Full vanguards, which pins more guards, is an opt-in setting.
-- **A small image**: about 40 MB, with zero known vulnerabilities at every severity from trivy and grype when it was released.
+- **A small image**: about 40 MB. 3.0.2 had 0 findings from trivy and grype on 2026-12-03.
 - **Optional extras, all off by default**: a no-root mode, client authorization (only people you give a key to can reach the service) and encryption of the service key at rest.
 - A signed, **reproducible build** you can check yourself (see [Verifying the Image](Verifying-the-Image)).
 

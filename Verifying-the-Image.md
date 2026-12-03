@@ -125,7 +125,7 @@ Signatures tell you *who* signed the image. A reproducible build tells you *what
 
 The full procedure, the flags that make it work and the reasons a fresh clone is required are on [Reproducing the Build](Reproducing-the-Build).
 
-> Reproducibility applies from **2.0.4** onward. The 2.x tags no longer rebuild: they pinned exact Alpine package versions, and Alpine has pruned them (`v2.0.4` and `v2.1.6` fail at `apk add`); their signatures still verify. 3.0 builds from an input archive that the repository's `build-inputs.sha256` locks, kept for the current release and the one before it.
+> Reproducibility applies from **2.0.4** onward. The 2.x tags no longer rebuild: they pinned exact Alpine package versions, and Alpine has pruned them (`v2.0.4` and `v2.1.6` fail at `apk add`); their signatures still verify. 3.0 builds from an input archive that the repository's `build-inputs.sha256` locks, kept for each 3.x release.
 
 ## If a check fails
 

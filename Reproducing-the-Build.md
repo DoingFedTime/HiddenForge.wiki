@@ -106,7 +106,7 @@ The arm64 half was built under qemu emulation on an amd64 host. The arm64 image 
 
 2.x pinned exact Alpine package versions (for example `tor=0.4.9.11-r0` in `v2.0.4`), and `apk add` fetched the index at build time. Alpine prunes superseded packages from its index, so those pins stopped resolving once a security update landed, and the build failed at `apk add`. `v2.0.4` and `v2.1.6` cannot be rebuilt from source today. Their signatures still verify; what is gone is the ability to rebuild them.
 
-3.0 removes the cause. It builds from an archive of its inputs, which `build-inputs.sha256` locks and `fetch` verifies, so Alpine pruning cannot break it. The archive is kept for the current release and the one before it.
+3.0 removes the cause. It builds from an archive of its inputs, which `build-inputs.sha256` locks and `fetch` verifies, so Alpine pruning cannot break it. The archive is kept for each 3.x release.
 
 Two CI jobs guard this:
 

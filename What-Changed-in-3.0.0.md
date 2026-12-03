@@ -14,7 +14,7 @@ The full record is in the [CHANGELOG](https://sambent.dev/sam/HiddenForge/src/br
 |---|---|---|
 | Base | Alpine plus Python | Docker Hardened Images `static`, used unchanged, plus one layer holding Tor, its libraries and the `hiddenforge` program. |
 | Size | 107 MB | 40 MB |
-| Vulnerabilities | Python and its libraries counted | Zero known at every severity from two scanners (trivy and grype), on both architectures. CI fails a build on any finding and scans again daily. |
+| Vulnerabilities | Python and its libraries counted | At release, trivy and grype reported 0 findings at every severity, on both architectures. CI fails a build on any finding and scans again daily. |
 | Tor | 0.4.9.15 | 0.4.9.17, compiled from Tor Project's release tarball after its signature and hash are checked. 0.4.9.17 no longer trusts the `bastet` directory authority's keys, removed after a possible compromise. The relay and directory-authority code is compiled out. |
 | Runtime | Python scripts | One Rust binary: the entrypoint, the in-image CLI, the healthcheck, the vanity wrapper and the guard monitors. |
 | Guard monitors | The Vanguards Python addon | Native bandguards and rendguard, checked against the Python original on the same control-port traffic. Tor's vanguards-lite stays pinned on. |
