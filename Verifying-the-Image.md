@@ -115,7 +115,7 @@ When both are present they sign the same image digest and cover different kinds 
 
 ### A note on cosign, and on the signing key
 
-Releases up to **2.0.3** additionally carried a cosign signature. From 2.0.4 cosign is no longer used: it was the last part of the process that depended on external tooling, and the ML-DSA signature, with the hardware signature when a release has one, is the attestation. `cosign.pub` is kept in the repository so the older releases remain verifiable.
+Releases up to **2.0.3** additionally carried a cosign signature. From 2.0.4 cosign is no longer used: it was the last part of the process that depended on external tooling, and the ML-DSA signature, with the hardware signature when a release has one, is the attestation. Those releases are long superseded, and their cosign key is no longer kept in the repository.
 
 Also from 2.0.4, the maintainer signs with a single per-identity key rather than a per-project one. `allowed-signers` retains **every** key that has ever signed a release, so earlier releases still verify. If you verified an earlier release, you are accepting a new key. Check why before you do: a signing key that changes without explanation is what a compromise looks like.
 

@@ -6,7 +6,7 @@ Upgrading from any earlier 2.1.x release needs nothing: same compose file, same 
 
 | Release | What it changed | Status |
 |---|---|---|
-| 2.1.1 | Every `COPY` in the Dockerfile states its file mode, so the build no longer depends on the builder's umask. Clones of the same commit under umask 007 and 022 now build the same digest, and the CI reproducibility job compares exactly those two builds. | Do not deploy. It created `/opt/hiddenforge` and `/usr/local/bin/tests` with mode 0644, so no non-root user could enter them. |
+| 2.1.1 | Every `COPY` in the Dockerfile states its file mode, so the build no longer depends on the builder's umask. Clones of the same commit under umask 007 and 022 now build the same digest. | Do not deploy. It created `/opt/hiddenforge` and `/usr/local/bin/tests` with mode 0644, so no non-root user could enter them. |
 | 2.1.2 | Creates those two directories 0755 before copying into them. The machine contract at `/opt/hiddenforge/manifest.json` is now readable by every user (it was 0660 in 2.1.0). A test fails on any `COPY` into a directory nothing created first. | Superseded by 2.1.3. |
 | 2.1.3 | Updates `python3` from 3.12.15-r0 to 3.12.16-r0, which clears CVE-2026-115557. Alpine had pruned the old pin, so the image could not be rebuilt from source until it moved. | Superseded by 2.1.4. |
 | 2.1.4 | Updates Tor from 0.4.9.14-r0 to 0.4.9.15-r0, because Alpine no longer carries the old version and the image could not be rebuilt from source. The GPL-3.0 text is now in the image, with standard image labels. | Superseded by 2.1.5. |

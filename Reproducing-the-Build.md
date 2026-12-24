@@ -108,11 +108,4 @@ The arm64 half was built under qemu emulation on an amd64 host. The arm64 image 
 
 3.0 removes the cause. It builds from an archive of its inputs, which `build-inputs.sha256` locks and `fetch` verifies, so Alpine pruning cannot break it. The archive is kept for each 3.x release.
 
-Two CI jobs guard this:
-
-| Guard | What it does |
-|---|---|
-| `inputs-integrity` job | Runs `scripts/build_inputs.py verify` over the archived inputs (lock, signatures, checksums) on a schedule or on dispatch, and warns when Tor has published a newer stable release than the one the build pins. |
-| `reproducibility` job | Clones the commit twice, under umask 007 and 022, builds each for `linux/amd64` on a BuildKit builder of its own (pinned by digest, removed afterwards), and fails if the index digests differ. It runs on every `v*` tag too. The two-platform digest is reproduced by hand before a release is signed. |
-
-`scripts/check_pins.py` and the `pin-freshness` job are gone, because there are no apk pins left to check.
+Before each release the maintainer verifies the archived inputs (lock, signatures, checksums) and builds the commit from two clones, under umask 007 and 022, which must give the same digest. The two-platform digest is reproduced before the release is signed.
